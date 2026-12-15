@@ -2,39 +2,39 @@ SET NAMES utf8mb4;
 
 CREATE TABLE `STUDENT` (
   `ID_student` int PRIMARY KEY AUTO_INCREMENT,
-  `Прізвище` varchar(100) NOT NULL,
-  `Імя` varchar(100) NOT NULL,
-  `Побатькові` varchar(100),
-  `Дата_народження` date,
-  `Телефон` varchar(20),
+  `last_name` varchar(100) NOT NULL,
+  `first_name` varchar(100) NOT NULL,
+  `patronymic` varchar(100),
+  `birth_date` date,
+  `phone` varchar(20),
   `Email` varchar(150),
-  `Статус` varchar(30) NOT NULL COMMENT 'Навчається / Відрахований / Завершив навчання / Академвідпустка',
+  `status` varchar(30) NOT NULL COMMENT 'Studying / Expelled / Graduated / Academic leave',
   `ID_group` int NOT NULL,
-  `Коментар` text
+  `comment` text
 );
 
 CREATE TABLE `TEACHER` (
   `ID_teacher` int PRIMARY KEY AUTO_INCREMENT,
-  `Прізвище` varchar(100) NOT NULL,
-  `Імя` varchar(100) NOT NULL,
-  `Побатькові` varchar(100),
-  `Дата_народження` date,
-  `Телефон` varchar(20),
+  `last_name` varchar(100) NOT NULL,
+  `first_name` varchar(100) NOT NULL,
+  `patronymic` varchar(100),
+  `birth_date` date,
+  `phone` varchar(20),
   `Email` varchar(150),
-  `Посада` varchar(100),
+  `position` varchar(100),
   `ID_department` int NOT NULL,
-  `Статус` varchar(30),
-  `Коментар` text
+  `status` varchar(30),
+  `comment` text
 );
 
 CREATE TABLE `SUBJECT` (
   `ID_subject` int PRIMARY KEY AUTO_INCREMENT,
   `Name` varchar(150) NOT NULL,
-  `Опис` text,
-  `Кількість_годин` int,
-  `Тип_контролю` varchar(50),
-  `Курс` int,
-  `Семестр` int
+  `description` text,
+  `total_hours` int,
+  `assessment_type` varchar(50),
+  `course_year` int,
+  `semester` int
 );
 
 CREATE TABLE `SCHEDULE` (
@@ -43,42 +43,42 @@ CREATE TABLE `SCHEDULE` (
   `ID_teacher` int NOT NULL,
   `Date` date NOT NULL,
   `Time` time NOT NULL,
-  `Тип_заняття` varchar(30) NOT NULL COMMENT 'Лекція / Практика / Лабораторна / Іспит',
-  `Аудиторія` varchar(50),
-  `Посилання` varchar(500),
-  `Статус` varchar(30) NOT NULL COMMENT 'Заплановано / Скасовано / Перенесено / Проведено',
-  `Коментар` text
+  `lesson_type` varchar(30) NOT NULL COMMENT 'Lecture / Practice / Laboratory / Exam',
+  `classroom` varchar(50),
+  `link` varchar(500),
+  `status` varchar(30) NOT NULL COMMENT 'Scheduled / Canceled / Rescheduled / Completed',
+  `comment` text
 );
 
 CREATE TABLE `ATTENDANCE` (
   `ID_attendance` int PRIMARY KEY AUTO_INCREMENT,
   `ID_student` int NOT NULL,
   `ID_schedule` int NOT NULL,
-  `Присутній` boolean NOT NULL,
-  `Коментар` text
+  `is_present` boolean NOT NULL,
+  `comment` text
 );
 
 CREATE TABLE `GRADES` (
   `ID_grade` int PRIMARY KEY AUTO_INCREMENT,
   `ID_attendance` int NOT NULL,
-  `Оцінка` decimal(5,2),
-  `Тип_оцінки` varchar(30) NOT NULL COMMENT 'Практична / Контрольна / Лабораторна / Іспит',
-  `Дата_зміни` datetime,
-  `Коментар` text
+  `score` decimal(5,2),
+  `grade_type` varchar(30) NOT NULL COMMENT 'Practice / Test / Laboratory / Exam',
+  `updated_at` datetime,
+  `comment` text
 );
 
 CREATE TABLE `DEPARTMENT` (
   `ID_department` int PRIMARY KEY AUTO_INCREMENT,
-  `Назва` varchar(150) NOT NULL,
-  `Опис` text
+  `name` varchar(150) NOT NULL,
+  `description` text
 );
 
 CREATE TABLE `GROUP` (
   `ID_group` int PRIMARY KEY AUTO_INCREMENT,
-  `Назва_групи` varchar(100) NOT NULL,
-  `Спеціальність` varchar(200),
-  `Рік_вступу` int,
-  `Коментар` text
+  `group_name` varchar(100) NOT NULL,
+  `specialty` varchar(200),
+  `enrollment_year` int,
+  `comment` text
 );
 
 CREATE UNIQUE INDEX `ATTENDANCE_index_0` ON `ATTENDANCE` (`ID_student`, `ID_schedule`);
