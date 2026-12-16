@@ -1,4 +1,28 @@
-SET NAMES utf8mb4;
+CREATE TABLE `DEPARTMENT` (
+  `ID_department` int PRIMARY KEY AUTO_INCREMENT,
+  `name` varchar(150) UNIQUE NOT NULL,
+  `description` text
+);
+
+CREATE TABLE `SPECIALTY` (
+  `ID_specialty` char(3) PRIMARY KEY,
+  `name` varchar(200) UNIQUE NOT NULL,
+  `description` text
+);
+
+CREATE TABLE `SPECIALTY_DEPARTMENT` (
+  `ID_specialty` char(3) NOT NULL,
+  `ID_department` int NOT NULL,
+  `description` text,
+  PRIMARY KEY (`ID_specialty`, `ID_department`)
+);
+
+CREATE TABLE `GROUP` (
+  `group_name` varchar(10) PRIMARY KEY,
+  `ID_specialty` char(3) NOT NULL,
+  `enrollment_year` int NOT NULL,
+  `comment` text
+);
 
 CREATE TABLE `STUDENT` (
   `ID_student` int PRIMARY KEY AUTO_INCREMENT,
@@ -7,10 +31,10 @@ CREATE TABLE `STUDENT` (
   `patronymic` varchar(100),
   `birth_date` date,
   `phone` varchar(20),
-  `Email` varchar(150),
-  `status` varchar(30) NOT NULL COMMENT 'Studying / Expelled / Graduated / Academic leave',
-  `ID_group` int NOT NULL,
-  `comment` text
+  `email` varchar(150),
+  `status` varchar(30) NOT NULL,
+  `group_name` varchar(10) NOT NULL,
+  `description` text
 );
 
 CREATE TABLE `TEACHER` (
@@ -20,34 +44,34 @@ CREATE TABLE `TEACHER` (
   `patronymic` varchar(100),
   `birth_date` date,
   `phone` varchar(20),
-  `Email` varchar(150),
+  `email` varchar(150),
   `position` varchar(100),
   `ID_department` int NOT NULL,
   `status` varchar(30),
-  `comment` text
+  `description` text
 );
 
 CREATE TABLE `SUBJECT` (
-  `ID_subject` int PRIMARY KEY AUTO_INCREMENT,
-  `Name` varchar(150) NOT NULL,
-  `description` text,
+  `ID_subject` char(6) PRIMARY KEY,
+  `name` varchar(150) NOT NULL,
   `total_hours` int,
   `assessment_type` varchar(50),
   `course_year` int,
-  `semester` int
+  `semester` int,
+  `description` text
 );
 
 CREATE TABLE `SCHEDULE` (
   `ID_schedule` int PRIMARY KEY AUTO_INCREMENT,
-  `ID_subject` int NOT NULL,
+  `subject_code` char(6) NOT NULL,
   `ID_teacher` int NOT NULL,
-  `Date` date NOT NULL,
-  `Time` time NOT NULL,
-  `lesson_type` varchar(30) NOT NULL COMMENT 'Lecture / Practice / Laboratory / Exam',
+  `lesson_date` date NOT NULL,
+  `lesson_time` time NOT NULL,
+  `lesson_type` varchar(30) NOT NULL,
   `classroom` varchar(50),
   `link` varchar(500),
-  `status` varchar(30) NOT NULL COMMENT 'Scheduled / Canceled / Rescheduled / Completed',
-  `comment` text
+  `status` varchar(30) NOT NULL,
+  `description` text
 );
 
 CREATE TABLE `ATTENDANCE` (
@@ -55,39 +79,31 @@ CREATE TABLE `ATTENDANCE` (
   `ID_student` int NOT NULL,
   `ID_schedule` int NOT NULL,
   `is_present` boolean NOT NULL,
-  `comment` text
+  `description` text
 );
 
 CREATE TABLE `GRADES` (
   `ID_grade` int PRIMARY KEY AUTO_INCREMENT,
   `ID_attendance` int NOT NULL,
-  `score` decimal(5,2),
-  `grade_type` varchar(30) NOT NULL COMMENT 'Practice / Test / Laboratory / Exam',
+  `score` DECIMAL(5,2) NOT NULL CHECK (score BETWEEN 0 AND 100),
+  `grade_type` varchar(30) NOT NULL,
   `updated_at` datetime,
-  `comment` text
-);
-
-CREATE TABLE `DEPARTMENT` (
-  `ID_department` int PRIMARY KEY AUTO_INCREMENT,
-  `name` varchar(150) NOT NULL,
   `description` text
-);
-
-CREATE TABLE `GROUP` (
-  `ID_group` int PRIMARY KEY AUTO_INCREMENT,
-  `group_name` varchar(100) NOT NULL,
-  `specialty` varchar(200),
-  `enrollment_year` int,
-  `comment` text
 );
 
 CREATE UNIQUE INDEX `ATTENDANCE_index_0` ON `ATTENDANCE` (`ID_student`, `ID_schedule`);
 
-ALTER TABLE `STUDENT` ADD FOREIGN KEY (`ID_group`) REFERENCES `GROUP` (`ID_group`);
+ALTER TABLE `SPECIALTY_DEPARTMENT` ADD FOREIGN KEY (`ID_specialty`) REFERENCES `SPECIALTY` (`ID_specialty`);
+
+ALTER TABLE `SPECIALTY_DEPARTMENT` ADD FOREIGN KEY (`ID_department`) REFERENCES `DEPARTMENT` (`ID_department`);
+
+ALTER TABLE `GROUP` ADD FOREIGN KEY (`ID_specialty`) REFERENCES `SPECIALTY` (`ID_specialty`);
+
+ALTER TABLE `STUDENT` ADD FOREIGN KEY (`group_name`) REFERENCES `GROUP` (`group_name`);
 
 ALTER TABLE `TEACHER` ADD FOREIGN KEY (`ID_department`) REFERENCES `DEPARTMENT` (`ID_department`);
 
-ALTER TABLE `SCHEDULE` ADD FOREIGN KEY (`ID_subject`) REFERENCES `SUBJECT` (`ID_subject`);
+ALTER TABLE `SCHEDULE` ADD FOREIGN KEY (`subject_code`) REFERENCES `SUBJECT` (`ID_subject`);
 
 ALTER TABLE `SCHEDULE` ADD FOREIGN KEY (`ID_teacher`) REFERENCES `TEACHER` (`ID_teacher`);
 
