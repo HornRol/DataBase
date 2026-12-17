@@ -30,6 +30,9 @@ services:
     depends_on:
       db:
         condition: service_healthy
+    volumes:
+      - ./public:/var/www/html
+      - ./src:/var/www/src
 
 volumes:
   store:
