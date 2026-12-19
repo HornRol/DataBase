@@ -1,0 +1,216 @@
+<?php
+
+require_once __DIR__ . '/../../src/db.php';
+require_once __DIR__ . '/../../src/helper.php';
+
+function message_out(array $messages): void {
+    foreach ($messages as $msg) {
+        $color = $msg['type'] === 'success' ? 'green' : 'red';
+        echo '<div style="color:' . $color . ';margin-bottom:10px">'
+            . h($msg['text']) . '</div>';
+    }
+}
+
+// Один параметр запиту для кожного перевіреного ID.
+function lecturer_marks(array $ids): string {
+    if (!$ids) {
+        throw new InvalidArgumentException('Порожній список.');
+    }
+    return implode(',', array_fill(0, count($ids), '?'));
+}
+
+function delete_teachers(array $ids): int {
+    $pdo = db();
+    $pdo->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
+    $marks = lecturer_marks($ids);
+    $pdo->beginTransaction();
+    try {
+        $query = $pdo->prepare("
+            DELETE FROM `GRADES`
+            WHERE ID_attendance IN (
+                SELECT ID_attendance FROM ATTENDANCE
+                WHERE ID_schedule IN (
+                    SELECT ID_schedule FROM SCHEDULE
+                    WHERE ID_teacher IN ($marks)
+                )
+            )
+        ");
+        $query->execute($ids);
+
+        $query = $pdo->prepare("
+            DELETE FROM `ATTENDANCE`
+            WHERE ID_schedule IN (
+                SELECT ID_schedule FROM SCHEDULE
+                WHERE ID_teacher IN ($marks)
+            )
+        ");
+        $query->execute($ids);
+
+        $query = $pdo->prepare("DELETE FROM `SCHEDULE` WHERE ID_teacher IN ($marks)");
+        $query->execute($ids);
+
+        $query = $pdo->prepare("DELETE FROM `TEACHER` WHERE ID_teacher IN ($marks)");
+        $query->execute($ids);
+        $deleted = $query->rowCount();
+        if ($deleted !== count($ids)) {
+            throw new RuntimeException('Список записів змінився.');
+        }
+        $pdo->commit();
+        return $deleted;
+    } catch (Throwable $e) {
+        if ($pdo->inTransaction()) {
+            $pdo->rollBack();
+        }
+        throw $e;
+    }
+}
+
+function selected_lecturer_id(array $ids): ?array {
+    if (count($ids) === 0) {
+        return null;
+    }
+
+    $id_arr = [];
+
+    foreach($ids as $id){
+        $id_a = filter_var($id, FILTER_VALIDATE_INT, ['options' => ['min_range' => 1, 'max_range' => 2147483647]]); 
+        if($id_a === false){
+            flash('fail', 'Виберіть коректний ID.');
+            return null;
+        }
+        $id_arr[] = $id_a;
+    }
+    
+    return $id_arr;
+}
+
+function unique(string $variable, string $selected = ''): string {
+    if ($variable === 'ID_department') {
+        $q = db()->prepare('SELECT ID_department FROM `DEPARTMENT` ORDER BY ID_department');
+    } else {
+        throw new InvalidArgumentException('Недозволений стовпець');
+    }
+    $q->execute();
+    $arr  = $q->fetchAll(PDO::FETCH_COLUMN);
+    $v = ''; 
+ 
+    foreach ($arr as $r){
+        $row = (string)$r;
+        $check = $row === $selected ? ' selected' : '';
+        $v .= '<option value="' . h($row) . '"' . $check . '>'
+            . h($row) . '</option>' . "\n";
+    }
+    return $v;
+}
+
+function next_page_url(int $page, array $parameters): string {
+    $parameters['page'] = $page + 1;
+    return '?' . http_build_query($parameters);
+}
+
+function prev_page_url(int $page, array $parameters): string {
+    $parameters['page'] = max(1, $page - 1);
+    return '?' . http_build_query($parameters);
+}
+
+function valid(array &$record): ?array
+{
+    $hasErrors = false;
+    $data = [];
+    // Отримання та перевірка типів вхідних даних.
+    foreach (['last_name', 'first_name', 'patronymic', 'birth_date', 'phone', 'email', 'position', 'ID_department', 'status', 'description'] as $field) {
+
+        $value = $_POST[$field] ?? '';
+
+        if (!is_string($value) || str_contains($value, chr(0))) {
+            $hasErrors = true;
+            flash('fail', 'Некоректний формат поля.');
+            $data[$field] = '';
+            continue;
+        }
+
+        $data[$field] = trim($value);
+    }
+
+    // Збереження введених значень для HTML-форми.
+    $record = $data;
+
+    if ($hasErrors) {
+        return null;
+    }
+
+    if ($data['last_name'] === '' ||
+        mb_strlen($data['last_name'], 'UTF-8') > 100) {
+        flash('fail', 'Перевірте формат поля «Прізвище».');
+        $hasErrors = true;
+    }
+
+    if ($data['first_name'] === '' ||
+        mb_strlen($data['first_name'], 'UTF-8') > 100) {
+        flash('fail', 'Перевірте формат поля «Ім’я».');
+        $hasErrors = true;
+    }
+
+    if ($data['patronymic'] !== '' && (mb_strlen($data['patronymic'], 'UTF-8') > 100)) {
+        flash('fail', 'Перевірте формат поля «По батькові».');
+        $hasErrors = true;
+    }
+    if ($data['patronymic'] === '') $data['patronymic'] = null;
+    $date = DateTimeImmutable::createFromFormat('!Y-m-d', $data['birth_date']);
+
+    if ($data['birth_date'] !== '' && (!$date ||
+        $date->format('Y-m-d') !== $data['birth_date'] ||
+        (int)$date->format('Y') < 1000 ||
+        $date > new DateTimeImmutable('today'))) {
+        flash('fail', 'Перевірте формат поля «Дата народження».');
+        $hasErrors = true;
+    }
+    if ($data['birth_date'] === '') $data['birth_date'] = null;
+
+    if ($data['phone'] !== '' && (mb_strlen($data['phone'], 'UTF-8') > 20 ||
+        !preg_match('/^(?:[+][1-9][0-9]{6,14}|0[0-9]{9})$/D', $data['phone']))) {
+        flash('fail', 'Перевірте формат поля «Телефон».');
+        $hasErrors = true;
+    }
+    if ($data['phone'] === '') $data['phone'] = null;
+
+    if ($data['email'] !== '' && (mb_strlen($data['email'], 'UTF-8') > 150 ||
+        !filter_var($data['email'], FILTER_VALIDATE_EMAIL))) {
+        flash('fail', 'Перевірте формат поля «Електронна пошта».');
+        $hasErrors = true;
+    }
+    if ($data['email'] === '') $data['email'] = null;
+
+    if ($data['position'] !== '' && (mb_strlen($data['position'], 'UTF-8') > 100)) {
+        flash('fail', 'Перевірте формат поля «Посада».');
+        $hasErrors = true;
+    }
+    if ($data['position'] === '') $data['position'] = null;
+
+    if ($data['ID_department'] === '' ||
+        filter_var($data['ID_department'], FILTER_VALIDATE_INT, ['options' => ['min_range' => -2147483648, 'max_range' => 2147483647]]) === false) {
+        flash('fail', 'Перевірте формат поля «Департамент».');
+        $hasErrors = true;
+    } else {
+        $query = db()->prepare('SELECT 1 FROM `DEPARTMENT` WHERE ID_department = ?');
+        $query->execute([$data['ID_department']]);
+        if (!$query->fetchColumn()) {
+            flash('fail', 'Виберіть наявний запис для поля «Департамент».');
+            $hasErrors = true;
+        }
+    }
+
+    if ($data['status'] !== '' && (mb_strlen($data['status'], 'UTF-8') > 30)) {
+        flash('fail', 'Перевірте формат поля «Статус».');
+        $hasErrors = true;
+    }
+    if ($data['status'] === '') $data['status'] = null;
+
+    if ($data['description'] !== '' && (strlen($data['description']) > 65535)) {
+        flash('fail', 'Перевірте формат поля «Опис».');
+        $hasErrors = true;
+    }
+    if ($data['description'] === '') $data['description'] = null;
+
+    return $hasErrors ? null : $data;
+}
