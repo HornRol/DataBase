@@ -1,6 +1,12 @@
 <?php
+require_once __DIR__ . '/helper_logs.php';
+if (!empty($show_delete)) {
+    $messages = take_flash();
+    return;
+}
+
 $page = max(1, (int)($_GET['page'] ?? 1));
-$student_list = $student_list ?? 50;
+$student_list = 50;
 
 $where = '';
 $parameters = [];
@@ -8,10 +14,9 @@ $conditions = [];
 
 $type = (string)($_GET['type'] ?? 'start');
 
-
 $messages = take_flash() ?? [];
 // Отримання параметрів 
-$id_student = (int)($_GET['id_student'] ?? 0);
+$id_student = (int)($_GET['id_student'] ?? $_GET['ID_student'] ?? 0);
 $first_name = trim((string)($_GET['first_name'] ?? ''));
 $last_name = trim((string)($_GET['last_name'] ?? ''));
 $patronymic = trim((string)($_GET['patronymic'] ?? ''));
@@ -72,10 +77,14 @@ if ($description !== '') {
     $parameters['description'] = "%$description%";
 }
 
+// Для заповнення полів фільтра достатньо отриманих значень.
+if (basename($_SERVER['SCRIPT_NAME']) === 'filter.php') {
+    return;
+}
+
 if (!empty($conditions)) {
     $where = 'WHERE ' . implode(' AND ', $conditions);
 }
-
 
 if ($type === 'filter' && empty($where)) {
 
@@ -99,9 +108,9 @@ $count = (int)$query->fetchColumn();
     
 if ($type === 'filter' && !empty($where)) {
     if($count > 0) {
-        flash('success', "Знайдено $count студентів за заданими параметрами.");
+        flash('success', "Знайдено $count записів за заданими параметрами.");
     } else {
-        flash('fail', "Студентів не знайдено за заданими параметрами.");
+        flash('fail', "Записів не знайдено за заданими параметрами.");
     }
     $messages = array_merge($messages, take_flash() ?? []);
 }
@@ -110,7 +119,7 @@ if ($type === 'filter' && !empty($where)) {
 $allpages = max(1, (int)ceil($count / $student_list));
 $page = min($page, $allpages);
 
-// Отримання студентів
+// Отримання записів
 $query = db()->prepare(
     "SELECT * FROM STUDENT
     $where
@@ -135,4 +144,3 @@ $query->bindValue(':offset',($page - 1) * $student_list,PDO::PARAM_INT);
 $query->execute();
 
 $students = $query->fetchAll(PDO::FETCH_ASSOC);
-?>

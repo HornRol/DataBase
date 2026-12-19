@@ -1,5 +1,6 @@
 <?php
-if ($method === 'POST' && $creating) {
+require_once __DIR__ . '/helper_logs.php';
+if (!empty($creating) && $method === 'POST') {
 
     csrf_token_check();
 
@@ -21,17 +22,17 @@ if ($method === 'POST' && $creating) {
         $result = db()->prepare($sql);
 
         if (!$result->execute($data)) {
-            throw new PDOException('Помилка створення студента.');
+            throw new PDOException('Помилка створення запису.');
         }
 
-        flash('success', 'Студента успішно створено.');
+        flash('success', 'Запис успішно створено.');
 
         redirect('student.php?type=start');
         exit;
 
     } catch (PDOException $e) {
         error_log($e->getMessage());
-        flash('fail', 'Не вдалося створити студента.');
+        flash('fail', 'Не вдалося створити запис.');
     }
 
     $messages = take_flash();

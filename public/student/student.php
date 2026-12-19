@@ -1,42 +1,30 @@
 <?php
-require_once __DIR__ . '/helper_logs.php';
-
-$student_list = 50;
-$method = $_SERVER['REQUEST_METHOD'] ?? 'GET';
-$action = $method === 'POST' ? ($_POST['type'] ?? '') : ($_GET['type'] ?? 'start');
-
 require_once __DIR__ . '/log_delete.php';
-if (!$show_delete) {
-    require_once __DIR__ . '/log_student.php';
-} else {
-    $messages = take_flash();
-}
-
-$title = 'Таблиця студенти';
+require_once __DIR__ . '/log_student.php';
 ?>
- 
 <!DOCTYPE html>
 <html lang="uk">
 <head>
     <meta charset="UTF-8">
-    <title>Список студентів</title>
+    <title>Студенти</title>
 <style>td label{display:block;min-height:1.2em}tr:has(:checked){background:#d4eaff}dialog{max-height:75vh;overflow:auto}</style></head>
 <body>
     <?php require_once __DIR__ . '/../../src/views/header.php'; ?>
 
     <h1>Студенти</h1>
 
+    <a href="filter.php">Фільтрація</a>
     <?php message_out($messages); ?>
     <?php if ($show_delete): ?>
 
     <dialog open aria-labelledby="confirm">
-        <h2 id="confirm">Видалити вибраних студентів (<?= count($selected) ?>)?</h2>
+        <h2 id="confirm">Видалити вибрані записи (<?= count($selected) ?>)?</h2>
 
         <ul><?php foreach ($selected as $row): ?>
-            <li>№<?= h((int)$row['ID_student']) ?> · <?= h($row['last_name'].' '.$row['first_name'].' · '.$row['group_name']) ?></li>
+            <li><?= h((string)$row['ID_student']) ?> · <?= h((string)$row['last_name']) ?> · <?= h((string)$row['first_name']) ?> · <?= h((string)$row['patronymic']) ?></li>
         <?php endforeach; ?></ul>
 
-        <p>Цю дію неможливо скасувати. Каскадне видалення також зачепить пов’язані записи.</p>
+        <p>Цю дію неможливо скасувати. Також видаляються відвідування та оцінки студентів.</p>
 
         <form method="POST" action="student.php">
 
@@ -50,41 +38,37 @@ $title = 'Таблиця студенти';
     </dialog>
 
     <?php else: ?>
-    <form id="student" method="GET" action="student.php">
+    <form id="selection" method="GET" action="student.php">
     <table border="1" cellpadding="8">
     <tr>
         <th>Вибір</th>
         <th>ID</th>
         <th>Прізвище</th>
-        <th>Ім'я</th>
+        <th>Ім’я</th>
         <th>По батькові</th>
         <th>Дата народження</th>
         <th>Телефон</th>
-        <th>Email</th>
+        <th>Електронна пошта</th>
         <th>Статус</th>
-        <th>Група</th>
+        <th>Назва групи</th>
         <th>Опис</th>
     </tr>
 
     <?php if (empty($students)): ?>
 
         <tr>
-            <td colspan="11">Студентів не знайдено</td>
+            <td colspan="11">Записів не знайдено</td>
         </tr>
 
     <?php else: ?>
 
-        <?php foreach ($students as $student): ?>
+        <?php foreach ($students as $i => $student): ?>
 
             <tr>
-                <td><input type="checkbox" id="student-<?= h((int)$student['ID_student']) ?>" name="selected_id[]" value="<?= h((int)$student['ID_student']) ?>"></td>
+                <td><input type="checkbox" id="row-<?= $i ?>" name="selected_id[]" value="<?= h((string)$student['ID_student']) ?>"></td>
 
-                <?php foreach (['ID_student','last_name','first_name','patronymic','birth_date','phone','email','status','group_name','description'] as $field): ?>
-                
-                <td class="selectable-cell">
-                    <label for="student-<?= h((int)$student['ID_student']) ?>"><?= h((string)($student[$field] ?? '')) ?></label>
-                </td>
-
+                <?php foreach (['ID_student', 'last_name', 'first_name', 'patronymic', 'birth_date', 'phone', 'email', 'status', 'group_name', 'description'] as $field): ?>
+                    <td><label for="row-<?= $i ?>"><?= h((string)($student[$field] ?? '')) ?></label></td>
                 <?php endforeach; ?>
             </tr>
 

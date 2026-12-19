@@ -1,11 +1,21 @@
 <?php
+require_once __DIR__ . '/helper_logs.php';
+$record = [];
+$messages = take_flash();
+$method = $_SERVER['REQUEST_METHOD'] ?? 'GET';
+$action = $method === 'POST' ? ($_POST['type'] ?? '') : ($_GET['type'] ?? 'create');
+$editing = $action === 'edit';
+$creating = $action === 'create';
+
+if (!$editing && !$creating) redirect('student.php');
+
 // Завантаження даних у форму.
 if ($method === 'GET' && $editing) {
     $raw = $_GET['selected_id'] ?? [];
     $ids = is_array($raw) ? selected_student_id($raw) : null;
 
     if ($ids === null || count($ids) !== 1) {
-        flash('fail', 'Виберіть одного студента для редагування.');
+        flash('fail', 'Виберіть один запис для редагування.');
         redirect('student.php');
     }
 
@@ -21,14 +31,14 @@ if ($method === 'GET' && $editing) {
         $record = $query->fetch(PDO::FETCH_ASSOC);
 
         if (!$record) {
-            flash('fail', 'Студента не знайдено.');
+            flash('fail', 'Запис не знайдено.');
             redirect('student.php');
             exit;
         }
 
     } catch (PDOException $e) {
         error_log($e->getMessage());
-        flash('fail', 'Не вдалося отримати дані студента.');
+        flash('fail', 'Не вдалося отримати дані запису.');
         redirect('student.php');
         exit;
     }
@@ -44,7 +54,7 @@ if ($method === 'POST' && $editing) {
     $ids = is_array($raw) ? selected_student_id($raw) : null;
 
     if ($ids === null || count($ids) !== 1) {
-        flash('fail', 'Виберіть одного студента для редагування.');
+        flash('fail', 'Виберіть один запис для редагування.');
         redirect('student.php');
     }
 
@@ -77,7 +87,7 @@ if ($method === 'POST' && $editing) {
         $result = db()->prepare($sql);
 
         if (!$result->execute($data)) {
-            throw new PDOException('Помилка редагування студента.');
+            throw new PDOException('Помилка редагування запису.');
         }
 
         if ($result->rowCount() === 0) {
@@ -90,7 +100,7 @@ if ($method === 'POST' && $editing) {
             $query->execute(['id' => $id]);
 
             if (!$query->fetch(PDO::FETCH_ASSOC)) {
-                flash('fail', 'Студента вже видалено.');
+                flash('fail', 'Запис уже видалено.');
                 redirect('student.php');
                 exit;
             }
@@ -98,7 +108,7 @@ if ($method === 'POST' && $editing) {
             flash('success', 'Дані залишилися без змін.');
 
         } else {
-            flash('success', 'Дані студента оновлено.');
+            flash('success', 'Зміни збережено.');
         }
 
         redirect('student.php?type=start');
@@ -106,7 +116,7 @@ if ($method === 'POST' && $editing) {
 
     } catch (PDOException $e) {
         error_log($e->getMessage());
-        flash('fail', 'Не вдалося оновити дані студента.');
+        flash('fail', 'Не вдалося оновити запис.');
     }
 
     $messages = take_flash();
