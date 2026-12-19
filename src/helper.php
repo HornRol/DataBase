@@ -36,12 +36,11 @@ function csrf_field() : string {
 }
 
 function csrf_token_check() : void {
-    if(!in_array(strtoupper($_SERVER['REQUEST_METHOD'] ?? 'GET'),
-                                            ['POST', 'DELETE'], true)){
+    if(!in_array(strtoupper($_SERVER['REQUEST_METHOD'] ?? 'GET'),['POST', 'DELETE'], true)){
        return; 
     }    
 
-    $token = $_POST['csrf_token'] ?? $_SERVER['HTTP_X_CSRF_TOKEN'] ?? null;
+    $token = $_POST['csrf_token'] ?? ($_SERVER['HTTP_X_CSRF_TOKEN'] ?? null);
     $session_token = $_SESSION['csrf_token'] ?? '';
 
     if(!is_string($token)||!is_string($session_token)||

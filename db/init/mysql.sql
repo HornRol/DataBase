@@ -26,13 +26,13 @@ CREATE TABLE `GROUP` (
 
 CREATE TABLE `STUDENT` (
   `ID_student` int PRIMARY KEY AUTO_INCREMENT,
-  `last_name` varchar(100) NOT NULL,
-  `first_name` varchar(100) NOT NULL,
-  `patronymic` varchar(100),
+  `last_name` varchar(30) NOT NULL,
+  `first_name` varchar(20) NOT NULL,
+  `patronymic` varchar(30),
   `birth_date` date,
   `phone` varchar(20),
-  `email` varchar(150),
-  `status` varchar(30) NOT NULL,
+  `email` varchar(50),
+  `status` varchar(20) NOT NULL,
   `group_name` varchar(10) NOT NULL,
   `description` text
 );
