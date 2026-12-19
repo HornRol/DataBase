@@ -1,0 +1,122 @@
+<?php
+require_once __DIR__ . '/helper_logs.php';
+$record = [];
+$messages = take_flash();
+$method = $_SERVER['REQUEST_METHOD'] ?? 'GET';
+$action = $method === 'POST' ? ($_POST['type'] ?? '') : ($_GET['type'] ?? 'create');
+$editing = $action === 'edit';
+$creating = $action === 'create';
+
+if (!$editing && !$creating) redirect('specialty_department.php');
+
+// Завантаження даних у форму.
+if ($method === 'GET' && $editing) {
+    $raw = $_GET['selected_id'] ?? [];
+    $ids = is_array($raw) ? selected_specialty_department_id($raw) : null;
+
+    if ($ids === null || count($ids) !== 1) {
+        flash('fail', 'Виберіть один запис для редагування.');
+        redirect('specialty_department.php');
+    }
+
+    $id = $ids[0];
+    // Значення checkbox містить номер департаменту та код спеціальності.
+    [$department, $specialty] = explode(':', $id, 2);
+    $key = ['old_department' => $department, 'old_specialty' => $specialty];
+
+    try {
+        $query = db()->prepare(
+            'SELECT * FROM SPECIALTY_DEPARTMENT WHERE ID_department = :old_department AND ID_specialty = :old_specialty'
+        );
+
+        $query->execute($key);
+
+        $record = $query->fetch(PDO::FETCH_ASSOC);
+
+        if (!$record) {
+            flash('fail', 'Запис не знайдено.');
+            redirect('specialty_department.php');
+            exit;
+        }
+
+    } catch (PDOException $e) {
+        error_log($e->getMessage());
+        flash('fail', 'Не вдалося отримати дані запису.');
+        redirect('specialty_department.php');
+        exit;
+    }
+
+    return;
+}
+
+// Збереження даних форми.
+if ($method === 'POST' && $editing) {
+    csrf_token_check();
+
+    $raw = $_POST['id_pair'] ?? [];
+    $ids = is_array($raw) ? selected_specialty_department_id($raw) : null;
+
+    if ($ids === null || count($ids) !== 1) {
+        flash('fail', 'Виберіть один запис для редагування.');
+        redirect('specialty_department.php');
+    }
+
+    $id = $ids[0];
+    // Значення checkbox містить номер департаменту та код спеціальності.
+    [$department, $specialty] = explode(':', $id, 2);
+    $key = ['old_department' => $department, 'old_specialty' => $specialty];
+
+    $data = valid($record);
+
+    if ($data === null) {
+        $messages = take_flash() ?? [];
+        return;
+    }
+
+    $data = $data + $key;
+
+    try {
+        $sql = 'UPDATE SPECIALTY_DEPARTMENT SET
+            ID_specialty = :ID_specialty,
+            ID_department = :ID_department,
+            description = :description
+            WHERE ID_department = :old_department AND ID_specialty = :old_specialty';
+
+        $result = db()->prepare($sql);
+
+        if (!$result->execute($data)) {
+            throw new PDOException('Помилка редагування запису.');
+        }
+
+        if ($result->rowCount() === 0) {
+
+            $query = db()->prepare(
+                'SELECT ID_specialty FROM SPECIALTY_DEPARTMENT
+                 WHERE ID_department = :old_department AND ID_specialty = :old_specialty'
+            );
+
+            $query->execute($key);
+
+            if (!$query->fetch(PDO::FETCH_ASSOC)) {
+                flash('fail', 'Запис уже видалено.');
+                redirect('specialty_department.php');
+                exit;
+            }
+
+            flash('success', 'Дані залишилися без змін.');
+
+        } else {
+            flash('success', 'Зміни збережено.');
+        }
+
+        redirect('specialty_department.php?type=start');
+        exit;
+
+    } catch (PDOException $e) {
+        error_log($e->getMessage());
+        flash('fail', 'Не вдалося оновити запис.');
+    }
+
+    $messages = take_flash();
+    return;
+}
