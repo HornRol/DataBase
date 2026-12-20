@@ -1,3 +1,4 @@
+-- Тестові дані для 10 таблиць. Виконувати після mysql.sql у порожній базі.
 START TRANSACTION;
 SET NAMES utf8mb4;
 
@@ -138,31 +139,31 @@ INSERT INTO `SUBJECT` (`ID_subject`, `name`, `total_hours`, `assessment_type`, `
     ('TC01', 'Телекомунікаційні системи', 105, 'Exam', 2, 3, 'Кодування та передавання сигналів'),
     ('TM01', 'Теоретична механіка', 75, 'Pass/fail assessment', 1, 2, 'Статика і кінематика');
 
-INSERT INTO `SCHEDULE` (`ID_schedule`, `subject_code`, `ID_teacher`, `lesson_date`, `lesson_time`, `lesson_type`, `classroom`, `link`, `status`, `description`) VALUES
-    (1, 'DB01', 1, '2026-11-16', '08:30:00', 'Lecture', '201', 'https://example.com/lesson/1', 'Completed', 'Реляційна модель'),
-    (2, 'DB01', 1, '2026-11-18', '10:05:00', 'Laboratory', '205', 'https://example.com/lesson/2', 'Completed', 'Створення таблиць'),
-    (3, 'DB01', 1, '2026-11-25', '10:05:00', 'Practice', '205', 'https://example.com/lesson/3', 'Completed', 'Запити SELECT і JOIN'),
-    (4, 'CA01', 2, '2026-11-26', '11:40:00', 'Laboratory', '212', 'https://example.com/lesson/4', 'Completed', 'Дослідження регістрів'),
-    (5, 'TO01', 3, '2026-11-23', '08:30:00', 'Lecture', '302', 'https://example.com/lesson/5', 'Completed', 'Основи організації перевезень'),
-    (6, 'TO01', 3, '2026-11-30', '10:05:00', 'Practice', '302', 'https://example.com/lesson/6', 'Completed', 'Планування маршруту'),
-    (7, 'HM01', 4, '2026-12-01', '11:40:00', 'Practice', 'Virtual classroom', 'https://example.com/lesson/math', 'Completed', 'Онлайн-заняття'),
-    (8, 'DB01', 1, '2026-12-11', '10:05:00', 'Exam', '205', 'https://example.com/lesson/8', 'Completed', 'Підсумковий іспит з баз даних'),
-    (9, 'TO01', 3, '2026-12-15', '08:30:00', 'Exam', '302', 'https://example.com/lesson/9', 'Scheduled', 'Підсумковий іспит з організації перевезень'),
-    (10, 'CA01', 2, '2026-12-16', '11:40:00', 'Lecture', '212', 'https://example.com/lesson/10', 'Canceled', 'Аудиторія недоступна'),
-    (11, 'HM01', 4, '2026-12-17', '10:05:00', 'Practice', '303', 'https://example.com/lesson/11', 'Rescheduled', 'Нова дата — 2026-12-21'),
-    (12, 'HM01', 4, '2026-12-21', '10:05:00', 'Practice', '303', 'https://example.com/lesson/12', 'Scheduled', 'Замість заняття 2026-12-17'),
-    (13, 'DE01', 5, '2026-12-08', '08:30:00', 'Laboratory', '214', NULL, 'Completed', 'Мінімізація логічних функцій'),
-    (14, 'PR01', 6, '2026-12-09', '10:05:00', 'Practice', '206', NULL, 'Completed', 'Розгалуження в алгоритмах'),
-    (15, 'CN01', 7, '2026-12-10', '08:30:00', 'Laboratory', '215', NULL, 'Completed', 'Мережеві протоколи та маршрутизація'),
-    (16, 'CS01', 8, '2026-12-10', '10:05:00', 'Practice', '216', NULL, 'Completed', 'Захист даних і контроль доступу'),
-    (17, 'AC01', 9, '2026-12-11', '08:30:00', 'Laboratory', '217', NULL, 'Completed', 'Моделі та аналіз систем керування'),
-    (18, 'PH01', 10, '2026-12-11', '10:05:00', 'Practice', '218', NULL, 'Completed', 'Механіка та молекулярна фізика'),
-    (19, 'EN01', 11, '2026-12-14', '08:30:00', 'Laboratory', '219', NULL, 'Completed', 'Технічна термінологія'),
-    (20, 'EC01', 12, '2026-12-14', '10:05:00', 'Practice', '220', NULL, 'Completed', 'Витрати та доходи підприємства'),
-    (21, 'OS01', 13, '2026-12-15', '08:30:00', 'Laboratory', '221', NULL, 'Completed', 'Оцінювання виробничих ризиків'),
-    (22, 'RB01', 14, '2026-12-15', '10:05:00', 'Practice', '222', NULL, 'Completed', 'Кінематика та керування роботами'),
-    (23, 'TC01', 15, '2026-12-15', '08:30:00', 'Laboratory', '223', NULL, 'Completed', 'Кодування та передавання сигналів'),
-    (24, 'TM01', 16, '2026-12-15', '10:05:00', 'Practice', '224', NULL, 'Completed', 'Статика і кінематика');
+INSERT INTO `SCHEDULE` (`ID_schedule`, `name_group`, `subject_code`, `ID_teacher`, `lesson_date`, `lesson_time`, `lesson_type`, `classroom`, `link`, `status`, `description`) VALUES
+    (1, 'KI-251', 'DB01', 1, '2026-11-16', '08:30:00', 'Lecture', '201', 'https://example.com/lesson/1', 'Completed', 'Реляційна модель'),
+    (2, 'KI-251', 'DB01', 1, '2026-11-18', '10:05:00', 'Laboratory', '205', 'https://example.com/lesson/2', 'Completed', 'Створення таблиць'),
+    (3, 'KI-251', 'DB01', 1, '2026-11-25', '10:05:00', 'Practice', '205', 'https://example.com/lesson/3', 'Completed', 'Запити SELECT і JOIN'),
+    (4, 'KI-251', 'CA01', 2, '2026-11-26', '11:40:00', 'Laboratory', '212', 'https://example.com/lesson/4', 'Completed', 'Дослідження регістрів'),
+    (5, 'TT-251', 'TO01', 3, '2026-11-23', '08:30:00', 'Lecture', '302', 'https://example.com/lesson/5', 'Completed', 'Основи організації перевезень'),
+    (6, 'TT-251', 'TO01', 3, '2026-11-30', '10:05:00', 'Practice', '302', 'https://example.com/lesson/6', 'Completed', 'Планування маршруту'),
+    (7, 'KI-261', 'HM01', 4, '2026-12-01', '11:40:00', 'Practice', 'Virtual classroom', 'https://example.com/lesson/math', 'Completed', 'Онлайн-заняття'),
+    (8, 'KI-251', 'DB01', 1, '2026-12-11', '10:05:00', 'Exam', '205', 'https://example.com/lesson/8', 'Completed', 'Підсумковий іспит з баз даних'),
+    (9, 'TT-251', 'TO01', 3, '2026-12-15', '08:30:00', 'Exam', '302', 'https://example.com/lesson/9', 'Scheduled', 'Підсумковий іспит з організації перевезень'),
+    (10, 'KI-251', 'CA01', 2, '2026-12-16', '11:40:00', 'Lecture', '212', 'https://example.com/lesson/10', 'Canceled', 'Аудиторія недоступна'),
+    (11, 'KI-261', 'HM01', 4, '2026-12-17', '10:05:00', 'Practice', '303', 'https://example.com/lesson/11', 'Rescheduled', 'Нова дата — 2026-12-21'),
+    (12, 'KI-261', 'HM01', 4, '2026-12-21', '10:05:00', 'Practice', '303', 'https://example.com/lesson/12', 'Scheduled', 'Замість заняття 2026-12-17'),
+    (13, 'EL-251', 'DE01', 5, '2026-12-08', '08:30:00', 'Laboratory', '214', NULL, 'Completed', 'Мінімізація логічних функцій'),
+    (14, 'PZ-261', 'PR01', 6, '2026-12-09', '10:05:00', 'Practice', '206', NULL, 'Completed', 'Розгалуження в алгоритмах'),
+    (15, 'MR-251', 'CN01', 7, '2026-12-10', '08:30:00', 'Laboratory', '215', NULL, 'Completed', 'Мережеві протоколи та маршрутизація'),
+    (16, 'KB-261', 'CS01', 8, '2026-12-10', '10:05:00', 'Practice', '216', NULL, 'Completed', 'Захист даних і контроль доступу'),
+    (17, 'AV-251', 'AC01', 9, '2026-12-11', '08:30:00', 'Laboratory', '217', NULL, 'Completed', 'Моделі та аналіз систем керування'),
+    (18, 'FT-261', 'PH01', 10, '2026-12-11', '10:05:00', 'Practice', '218', NULL, 'Completed', 'Механіка та молекулярна фізика'),
+    (19, 'IM-251', 'EN01', 11, '2026-12-14', '08:30:00', 'Laboratory', '219', NULL, 'Completed', 'Технічна термінологія'),
+    (20, 'EK-261', 'EC01', 12, '2026-12-14', '10:05:00', 'Practice', '220', NULL, 'Completed', 'Витрати та доходи підприємства'),
+    (21, 'OP-251', 'OS01', 13, '2026-12-15', '08:30:00', 'Laboratory', '221', NULL, 'Completed', 'Оцінювання виробничих ризиків'),
+    (22, 'RB-261', 'RB01', 14, '2026-12-15', '10:05:00', 'Practice', '222', NULL, 'Completed', 'Кінематика та керування роботами'),
+    (23, 'TK-251', 'TC01', 15, '2026-12-15', '08:30:00', 'Laboratory', '223', NULL, 'Completed', 'Кодування та передавання сигналів'),
+    (24, 'MX-261', 'TM01', 16, '2026-12-15', '10:05:00', 'Practice', '224', NULL, 'Completed', 'Статика і кінематика');
 
 INSERT INTO `ATTENDANCE` (`ID_attendance`, `ID_student`, `ID_schedule`, `is_present`, `description`) VALUES
     (1, 1, 1, 1, 'Присутність підтверджено'),

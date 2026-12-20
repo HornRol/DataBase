@@ -5,13 +5,12 @@ require_once __DIR__ . '/../../src/helper.php';
 
 function message_out(array $messages): void {
     foreach ($messages as $msg) {
-        $color = $msg['type'] === 'success' ? 'green' : 'red';
-        echo '<div style="color:' . $color . ';margin-bottom:10px">'
+        $class = $msg['type'] === 'success' ? 'success' : 'error';
+        echo '<div class="message ' . $class . '">'
             . h($msg['text']) . '</div>';
     }
 }
 
-// Один параметр запиту для кожного перевіреного ID.
 function subject_marks(array $ids): string {
     if (!$ids) {
         throw new InvalidArgumentException('Порожній список.');
@@ -82,6 +81,26 @@ function selected_subject_id(array $ids): ?array {
     return $id_arr;
 }
 
+function unique(string $variable, string $selected = ''): string {
+    if ($variable === 'ID_subject') {
+        $q = db()->prepare('SELECT ID_subject, name FROM SUBJECT ORDER BY name');
+    } else {
+        throw new InvalidArgumentException('Недозволений стовпець');
+    }
+
+    $q->execute();
+    $arr = $q->fetchAll(PDO::FETCH_KEY_PAIR);
+
+    $v = '';
+    foreach ($arr as $id => $name) {
+        $check = (string)$id === $selected ? ' selected' : '';
+        $v .= '<option value="' . h((string)$id) . '"' . $check . '>'
+            . h((string)$name) . '</option>' . "\n";
+    }
+
+    return $v;
+}
+
 function next_page_url(int $page, array $parameters): string {
     $parameters['page'] = $page + 1;
     return '?' . http_build_query($parameters);
@@ -96,7 +115,6 @@ function valid(array &$record): ?array
 {
     $hasErrors = false;
     $data = [];
-    // Отримання та перевірка типів вхідних даних.
     foreach (['ID_subject', 'name', 'total_hours', 'assessment_type', 'course_year', 'semester', 'description'] as $field) {
 
         $value = $_POST[$field] ?? '';
@@ -111,7 +129,6 @@ function valid(array &$record): ?array
         $data[$field] = trim($value);
     }
 
-    // Збереження введених значень для HTML-форми.
     $record = $data;
 
     if ($hasErrors) {

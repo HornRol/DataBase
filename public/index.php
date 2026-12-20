@@ -3,10 +3,14 @@ $title = 'Головна сторінка';
 ?>
 <!DOCTYPE html>
 <html lang="uk">
-<head><meta charset="UTF-8"><title><?= $title ?></title></head>
+<head><meta charset="UTF-8"><title><?= $title ?></title>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <link rel="stylesheet" href="style.css">
+</head>
 <body>
 <?php require_once __DIR__ . '/../src/views/header.php'; ?>
 
+<main>
 <h2>Лабораторна робота №4</h2>
 
 <h3>Розробка вебінтерфейсу для роботи з базою даних</h3>
@@ -32,5 +36,6 @@ $title = 'Головна сторінка';
     <li>Видалення записів.</li>
 </ul>
 
+</main>
 </body>
 </html>

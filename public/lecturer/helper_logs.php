@@ -5,13 +5,12 @@ require_once __DIR__ . '/../../src/helper.php';
 
 function message_out(array $messages): void {
     foreach ($messages as $msg) {
-        $color = $msg['type'] === 'success' ? 'green' : 'red';
-        echo '<div style="color:' . $color . ';margin-bottom:10px">'
+        $class = $msg['type'] === 'success' ? 'success' : 'error';
+        echo '<div class="message ' . $class . '">'
             . h($msg['text']) . '</div>';
     }
 }
 
-// Один параметр запиту для кожного перевіреного ID.
 function lecturer_marks(array $ids): string {
     if (!$ids) {
         throw new InvalidArgumentException('Порожній список.');
@@ -84,23 +83,54 @@ function selected_lecturer_id(array $ids): ?array {
     return $id_arr;
 }
 
-function unique(string $variable, string $selected = ''): string {
+function unique(string $variable, string $selected = '', bool $filter = false): string {
+
     if ($variable === 'ID_department') {
-        $q = db()->prepare('SELECT ID_department FROM `DEPARTMENT` ORDER BY ID_department');
+        if ($filter) {
+            $q = db()->prepare(
+                "SELECT ID_department, name FROM DEPARTMENT
+                 WHERE ID_department IN (SELECT DISTINCT ID_department FROM TEACHER)
+                 ORDER BY name"
+            );
+        } else {
+            $q = db()->prepare(
+                "SELECT ID_department, name FROM DEPARTMENT
+                 ORDER BY name"
+            );
+        }
     } else {
         throw new InvalidArgumentException('Недозволений стовпець');
     }
+
     $q->execute();
-    $arr  = $q->fetchAll(PDO::FETCH_COLUMN);
-    $v = ''; 
- 
-    foreach ($arr as $r){
-        $row = (string)$r;
-        $check = $row === $selected ? ' selected' : '';
-        $v .= '<option value="' . h($row) . '"' . $check . '>'
-            . h($row) . '</option>' . "\n";
+    $arr = $q->fetchAll(PDO::FETCH_KEY_PAIR);
+
+    $v = '';
+    foreach ($arr as $id => $name) {
+        $check = (string)$id === $selected ? ' selected' : '';
+        $v .= '<option value="' . h((string)$id) . '"' . $check . '>'
+            . h((string)$name) . '</option>' . "\n";
     }
+
     return $v;
+}
+
+function chang_fild(array $arr): array {
+    if (!$arr) {
+        return $arr;
+    }
+
+    $q = db()->prepare(
+        "SELECT ID_department, name FROM DEPARTMENT"
+    );
+    $q->execute();
+    $departments = $q->fetchAll(PDO::FETCH_KEY_PAIR);
+
+    foreach ($arr as $i => $row) {
+        $arr[$i]['department_name'] = $departments[$row['ID_department']] ?? 'Невідомо';
+    }
+
+    return $arr;
 }
 
 function next_page_url(int $page, array $parameters): string {
@@ -117,7 +147,6 @@ function valid(array &$record): ?array
 {
     $hasErrors = false;
     $data = [];
-    // Отримання та перевірка типів вхідних даних.
     foreach (['last_name', 'first_name', 'patronymic', 'birth_date', 'phone', 'email', 'position', 'ID_department', 'status', 'description'] as $field) {
 
         $value = $_POST[$field] ?? '';
@@ -132,7 +161,6 @@ function valid(array &$record): ?array
         $data[$field] = trim($value);
     }
 
-    // Збереження введених значень для HTML-форми.
     $record = $data;
 
     if ($hasErrors) {

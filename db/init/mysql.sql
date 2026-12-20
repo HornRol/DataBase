@@ -1,95 +1,107 @@
-CREATE TABLE `DEPARTMENT` (
-  `ID_department` int PRIMARY KEY AUTO_INCREMENT,
-  `name` varchar(150) UNIQUE NOT NULL,
-  `description` text
-);
+CREATE TABLE IF NOT EXISTS `DEPARTMENT` (
+    `ID_department` int AUTO_INCREMENT,
+    `name` varchar(150) NOT NULL UNIQUE,
+    `description` text,
+    PRIMARY KEY (ID_department)
+) ;
 
-CREATE TABLE `SPECIALTY` (
-  `ID_specialty` char(3) PRIMARY KEY,
-  `name` varchar(200) UNIQUE NOT NULL,
-  `description` text
-);
+CREATE TABLE IF NOT EXISTS `SPECIALTY` (
+    `ID_specialty` char(3) NOT NULL,
+    `name` varchar(200) NOT NULL UNIQUE,
+    `description` text,
+    PRIMARY KEY (ID_specialty)
+) ;
 
-CREATE TABLE `SPECIALTY_DEPARTMENT` (
-  `ID_specialty` char(3) NOT NULL,
-  `ID_department` int NOT NULL,
-  `description` text,
-  PRIMARY KEY (`ID_specialty`, `ID_department`)
-);
+CREATE TABLE IF NOT EXISTS `SPECIALTY_DEPARTMENT` (
+    `ID_specialty` char(3) NOT NULL,
+    `ID_department` int NOT NULL,
+    `description` text,
+    PRIMARY KEY (ID_specialty,ID_department)
+) ;
 
-CREATE TABLE `GROUP` (
-  `group_name` varchar(10) PRIMARY KEY,
-  `ID_specialty` char(3) NOT NULL,
-  `enrollment_year` int NOT NULL,
-  `comment` text
-);
+CREATE TABLE IF NOT EXISTS `GROUP` (
+    `group_name` varchar(10) NOT NULL,
+    `ID_specialty` char(3) NOT NULL,
+    `enrollment_year` int NOT NULL,
+    `comment` text,
+    PRIMARY KEY (group_name)
+) ;
 
-CREATE TABLE `STUDENT` (
-  `ID_student` int PRIMARY KEY AUTO_INCREMENT,
-  `last_name` varchar(30) NOT NULL,
-  `first_name` varchar(20) NOT NULL,
-  `patronymic` varchar(30),
-  `birth_date` date,
-  `phone` varchar(20),
-  `email` varchar(50),
-  `status` varchar(20) NOT NULL,
-  `group_name` varchar(10) NOT NULL,
-  `description` text
-);
+CREATE TABLE IF NOT EXISTS `STUDENT` (
+    `ID_student` int AUTO_INCREMENT,
+    `last_name` varchar(30) NOT NULL,
+    `first_name` varchar(20) NOT NULL,
+    `patronymic` varchar(30),
+    `birth_date` date,
+    `phone` varchar(20),
+    `email` varchar(50),
+    `status` varchar(20) NOT NULL,
+    `group_name` varchar(10) NOT NULL,
+    `description` text,
+    PRIMARY KEY (ID_student)
+) ;
 
-CREATE TABLE `TEACHER` (
-  `ID_teacher` int PRIMARY KEY AUTO_INCREMENT,
-  `last_name` varchar(100) NOT NULL,
-  `first_name` varchar(100) NOT NULL,
-  `patronymic` varchar(100),
-  `birth_date` date,
-  `phone` varchar(20),
-  `email` varchar(150),
-  `position` varchar(100),
-  `ID_department` int NOT NULL,
-  `status` varchar(30),
-  `description` text
-);
+CREATE TABLE IF NOT EXISTS `TEACHER` (
+    `ID_teacher` int AUTO_INCREMENT,
+    `last_name` varchar(100) NOT NULL,
+    `first_name` varchar(100) NOT NULL,
+    `patronymic` varchar(100),
+    `birth_date` date,
+    `phone` varchar(20),
+    `email` varchar(150),
+    `position` varchar(100),
+    `ID_department` int NOT NULL,
+    `status` varchar(30),
+    `description` text,
+    PRIMARY KEY (ID_teacher)
+) ;
 
-CREATE TABLE `SUBJECT` (
-  `ID_subject` char(6) PRIMARY KEY,
-  `name` varchar(150) NOT NULL,
-  `total_hours` int,
-  `assessment_type` varchar(50),
-  `course_year` int,
-  `semester` int,
-  `description` text
-);
+CREATE TABLE IF NOT EXISTS `SUBJECT` (
+    `ID_subject` char(6) NOT NULL,
+    `name` varchar(150) NOT NULL,
+    `total_hours` int,
+    `assessment_type` varchar(50),
+    `course_year` int,
+    `semester` int,
+    `description` text,
+    PRIMARY KEY (ID_subject)
+) ;
 
-CREATE TABLE `SCHEDULE` (
-  `ID_schedule` int PRIMARY KEY AUTO_INCREMENT,
-  `subject_code` char(6) NOT NULL,
-  `ID_teacher` int NOT NULL,
-  `lesson_date` date NOT NULL,
-  `lesson_time` time NOT NULL,
-  `lesson_type` varchar(30) NOT NULL,
-  `classroom` varchar(50),
-  `link` varchar(500),
-  `status` varchar(30) NOT NULL,
-  `description` text
-);
+CREATE TABLE IF NOT EXISTS `SCHEDULE` (
+    `ID_schedule` int AUTO_INCREMENT,
+    `name_group` VARCHAR(10) NULL,
+    `subject_code` char(6) NOT NULL,
+    `ID_teacher` int NOT NULL,
+    `lesson_date` date NOT NULL,
+    `lesson_time` time NOT NULL,
+    `lesson_type` varchar(30) NOT NULL,
+    `classroom` varchar(50),
+    `link` varchar(500),
+    `status` varchar(30) NOT NULL,
+    `description` text,
+    PRIMARY KEY (ID_schedule),
+    FOREIGN KEY (name_group) REFERENCES `GROUP` (group_name)
+        ON UPDATE CASCADE ON DELETE SET NULL
+) ;
 
-CREATE TABLE `ATTENDANCE` (
-  `ID_attendance` int PRIMARY KEY AUTO_INCREMENT,
-  `ID_student` int NOT NULL,
-  `ID_schedule` int NOT NULL,
-  `is_present` boolean NOT NULL,
-  `description` text
-);
+CREATE TABLE IF NOT EXISTS `ATTENDANCE` (
+    `ID_attendance` int AUTO_INCREMENT,
+    `ID_student` int NOT NULL,
+    `ID_schedule` int NOT NULL,
+    `is_present` boolean NOT NULL,
+    `description` text,
+    PRIMARY KEY (ID_attendance)
+) ;
 
-CREATE TABLE `GRADES` (
-  `ID_grade` int PRIMARY KEY AUTO_INCREMENT,
-  `ID_attendance` int NOT NULL,
-  `score` DECIMAL(5,2) NOT NULL CHECK (score BETWEEN 0 AND 100),
-  `grade_type` varchar(30) NOT NULL,
-  `updated_at` datetime,
-  `description` text
-);
+CREATE TABLE IF NOT EXISTS `GRADES` (
+    `ID_grade` int AUTO_INCREMENT,
+    `ID_attendance` int NOT NULL,
+    `score` decimal(5,2) NOT NULL CHECK(score BETWEEN 0 AND 100),
+    `grade_type` varchar(30) NOT NULL,
+    `updated_at` datetime,
+    `description` text,
+    PRIMARY KEY (ID_grade)
+) ;
 
 CREATE UNIQUE INDEX `ATTENDANCE_index_0` ON `ATTENDANCE` (`ID_student`, `ID_schedule`);
 

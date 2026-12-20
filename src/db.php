@@ -1,20 +1,20 @@
 <?php
 function db(): PDO
 {
-    static $pdo = null;                              // одне підключення на запит
+    static $pdo = null;                              
     if ($pdo === null) {
-        $host = getenv('DB_HOST') ?: '127.0.0.1';    // з .env через docker compose
+        $host = getenv('DB_HOST') ?: '127.0.0.1';    
         $name = getenv('DB_NAME') ?: 'university';
         $user = getenv('DB_USER') ?: 'denisAdmin';
-        $pass = getenv('DB_PASS') ?: 'userpass';
+        $pass = getenv('DB_PASSWORD') ?: getenv('DB_PASS') ?: 'userpass';
  
         $pdo = new PDO(
-            "mysql:host=$host;dbname=$name;charset=utf8mb4",   // DSN
+            "mysql:host=$host;dbname=$name;charset=utf8mb4",   
             $user, $pass,
             [
-                PDO::ATTR_ERRMODE            => PDO::ERRMODE_EXCEPTION, // помилки -> винятки
-                PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC,       // рядки як масиви
-                PDO::ATTR_EMULATE_PREPARES   => false,                  // справжні prepared
+                PDO::ATTR_ERRMODE            => PDO::ERRMODE_EXCEPTION, 
+                PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC,       
+                PDO::ATTR_EMULATE_PREPARES   => false,                  
             ]
         );
     }

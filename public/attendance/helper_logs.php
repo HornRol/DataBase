@@ -5,13 +5,12 @@ require_once __DIR__ . '/../../src/helper.php';
 
 function message_out(array $messages): void {
     foreach ($messages as $msg) {
-        $color = $msg['type'] === 'success' ? 'green' : 'red';
-        echo '<div style="color:' . $color . ';margin-bottom:10px">'
+        $class = $msg['type'] === 'success' ? 'success' : 'error';
+        echo '<div class="message ' . $class . '">'
             . h($msg['text']) . '</div>';
     }
 }
 
-// Один параметр запиту для кожного перевіреного ID.
 function attendance_marks(array $ids): string {
     if (!$ids) {
         throw new InvalidArgumentException('Порожній список.');
@@ -66,25 +65,105 @@ function selected_attendance_id(array $ids): ?array {
     return $id_arr;
 }
 
-function unique(string $variable, string $selected = ''): string {
+function unique(string $variable, string $selected = '', bool $filter = false): string {
+
     if ($variable === 'ID_student') {
-        $q = db()->prepare('SELECT ID_student FROM `STUDENT` ORDER BY ID_student');
+        if ($filter) {
+            $q = db()->prepare(
+                "SELECT ID_student,
+                        CONCAT_WS(' · ', CONCAT_WS(' ', last_name, first_name, patronymic), group_name)
+                 FROM STUDENT
+                 WHERE ID_student IN (SELECT DISTINCT ID_student FROM ATTENDANCE)
+                 ORDER BY last_name, first_name, patronymic"
+            );
+        } else {
+            $q = db()->prepare(
+                "SELECT ID_student,
+                        CONCAT_WS(' · ', CONCAT_WS(' ', last_name, first_name, patronymic), group_name)
+                 FROM STUDENT
+                 ORDER BY last_name, first_name, patronymic"
+            );
+        }
     } else if ($variable === 'ID_schedule') {
-        $q = db()->prepare('SELECT ID_schedule FROM `SCHEDULE` ORDER BY ID_schedule');
+        if ($filter) {
+            $q = db()->prepare(
+                "SELECT s.ID_schedule,
+                        CONCAT_WS(' · ', sub.name, COALESCE(s.name_group, 'Без групи'),
+                                  s.lesson_date, s.lesson_time, s.lesson_type,
+                                  CONCAT_WS(' ', t.last_name, t.first_name, t.patronymic))
+                 FROM SCHEDULE s
+                 JOIN SUBJECT sub ON sub.ID_subject = s.subject_code
+                 JOIN TEACHER t ON t.ID_teacher = s.ID_teacher
+                 WHERE s.ID_schedule IN (SELECT DISTINCT ID_schedule FROM ATTENDANCE)
+                 ORDER BY s.lesson_date, s.lesson_time, sub.name, s.ID_schedule"
+            );
+        } else {
+            $q = db()->prepare(
+                "SELECT s.ID_schedule,
+                        CONCAT_WS(' · ', sub.name, COALESCE(s.name_group, 'Без групи'),
+                                  s.lesson_date, s.lesson_time, s.lesson_type,
+                                  CONCAT_WS(' ', t.last_name, t.first_name, t.patronymic))
+                 FROM SCHEDULE s
+                 JOIN SUBJECT sub ON sub.ID_subject = s.subject_code
+                 JOIN TEACHER t ON t.ID_teacher = s.ID_teacher
+                 ORDER BY s.lesson_date, s.lesson_time, sub.name, s.ID_schedule"
+            );
+        }
     } else {
         throw new InvalidArgumentException('Недозволений стовпець');
     }
+
     $q->execute();
-    $arr  = $q->fetchAll(PDO::FETCH_COLUMN);
-    $v = ''; 
- 
-    foreach ($arr as $r){
-        $row = (string)$r;
-        $check = $row === $selected ? ' selected' : '';
-        $v .= '<option value="' . h($row) . '"' . $check . '>'
-            . h($row) . '</option>' . "\n";
+    $arr = $q->fetchAll(PDO::FETCH_KEY_PAIR);
+
+    $v = '';
+    foreach ($arr as $id => $name) {
+        $check = (string)$id === $selected ? ' selected' : '';
+        $v .= '<option value="' . h((string)$id) . '"' . $check . '>'
+            . h((string)$name) . '</option>' . "\n";
     }
+
     return $v;
+}
+
+function chang_fild(array $arr): array {
+    if (!$arr) {
+        return $arr;
+    }
+
+    $q = db()->prepare(
+        "SELECT ID_student,
+                CONCAT_WS(' · ', CONCAT_WS(' ', last_name, first_name, patronymic), group_name)
+         FROM STUDENT"
+    );
+    $q->execute();
+    $students = $q->fetchAll(PDO::FETCH_KEY_PAIR);
+
+    $q = db()->prepare(
+        "SELECT s.ID_schedule,
+                CONCAT_WS(' · ', sub.name, COALESCE(s.name_group, 'Без групи'),
+                          s.lesson_date, s.lesson_time, s.lesson_type,
+                          CONCAT_WS(' ', t.last_name, t.first_name, t.patronymic))
+         FROM SCHEDULE s
+         JOIN SUBJECT sub ON sub.ID_subject = s.subject_code
+         JOIN TEACHER t ON t.ID_teacher = s.ID_teacher"
+    );
+    $q->execute();
+    $lessons = $q->fetchAll(PDO::FETCH_KEY_PAIR);
+
+    foreach ($arr as $i => $row) {
+        $arr[$i]['student_name'] = $students[$row['ID_student']] ?? 'Невідомо';
+        $arr[$i]['lesson_name'] = $lessons[$row['ID_schedule']] ?? 'Невідомо';
+        if ((string)$row['is_present'] === '1') {
+            $arr[$i]['presence_name'] = 'Присутній';
+        } else if ((string)$row['is_present'] === '0') {
+            $arr[$i]['presence_name'] = 'Відсутній';
+        } else {
+            $arr[$i]['presence_name'] = 'Невідомо';
+        }
+    }
+
+    return $arr;
 }
 
 function next_page_url(int $page, array $parameters): string {
@@ -101,7 +180,6 @@ function valid(array &$record): ?array
 {
     $hasErrors = false;
     $data = [];
-    // Отримання та перевірка типів вхідних даних.
     foreach (['ID_student', 'ID_schedule', 'is_present', 'description'] as $field) {
 
         $value = $_POST[$field] ?? '';
@@ -116,7 +194,6 @@ function valid(array &$record): ?array
         $data[$field] = trim($value);
     }
 
-    // Збереження введених значень для HTML-форми.
     $record = $data;
 
     if ($hasErrors) {

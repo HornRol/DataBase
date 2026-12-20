@@ -5,13 +5,12 @@ require_once __DIR__ . '/../../src/helper.php';
 
 function message_out(array $messages): void {
     foreach ($messages as $msg) {
-        $color = $msg['type'] === 'success' ? 'green' : 'red';
-        echo '<div style="color:' . $color . ';margin-bottom:10px">'
+        $class = $msg['type'] === 'success' ? 'success' : 'error';
+        echo '<div class="message ' . $class . '">'
             . h($msg['text']) . '</div>';
     }
 }
 
-// Один параметр запиту для кожного перевіреного ID.
 function department_marks(array $ids): string {
     if (!$ids) {
         throw new InvalidArgumentException('Порожній список.');
@@ -116,7 +115,6 @@ function valid(array &$record): ?array
 {
     $hasErrors = false;
     $data = [];
-    // Отримання та перевірка типів вхідних даних.
     foreach (['name', 'description'] as $field) {
 
         $value = $_POST[$field] ?? '';
@@ -131,7 +129,6 @@ function valid(array &$record): ?array
         $data[$field] = trim($value);
     }
 
-    // Збереження введених значень для HTML-форми.
     $record = $data;
 
     if ($hasErrors) {

@@ -1,0 +1,42 @@
+<?php
+require_once __DIR__ . '/log_edit.php';
+require_once __DIR__ . '/log_create.php';
+?>
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+    <meta charset="UTF-8">
+    <title>Спеціальності за департаментами</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main>
+<a class="close" href="../table/specialty_department.php" aria-label="Закрити">×</a>
+<h1>Спеціальності за департаментами · <?= $editing ? 'Редагування' : 'Створення' ?></h1>
+<?php message_out($messages); ?>
+<form method="post" action="create.php">
+    <?= csrf_field() ?>
+    <input type="hidden" name="type" value="<?= $editing ? 'edit' : 'create' ?>">
+    <?php if ($editing): ?>
+        <input type="hidden" name="id_pair[]" value="<?= h((string)$id) ?>">
+    <?php endif; ?>
+    <label>Спеціальність
+        <select name="ID_specialty" required>
+            <option value="">Оберіть значення</option>
+            <?= unique('ID_specialty', $record['ID_specialty'] ?? '') ?>
+        </select>
+    </label>
+    <label>Департамент
+        <select name="ID_department" required>
+            <option value="">Оберіть значення</option>
+            <?= unique('ID_department', $record['ID_department'] ?? '') ?>
+        </select>
+    </label>
+    <label>Опис
+        <textarea name="description" rows="3"><?= h($record['description'] ?? '') ?></textarea>
+    </label>
+    <button type="submit"><?= $editing ? 'Зберегти зміни' : 'Створити' ?></button>
+    <a href="../table/specialty_department.php">Скасувати</a>
+</form></main>
+</body></html>

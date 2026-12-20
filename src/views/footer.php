@@ -1,23 +1,19 @@
 <footer>
-    <button type="submit" form="student" formaction="create.php" name="type" value="edit">Редагувати</button>
+    <button type="submit" form="selection" formaction="../create/create.php" name="type" value="edit">Редагувати</button>
 
-    <button type="submit" form="student" formaction="student.php" name="type" value="confirm_delete">Видалити</button>
+    <button type="submit" form="selection" name="type" value="confirm_delete">Видалити</button>
 
-    <a href="create.php">Додати</a>
+    <a href="../create/create.php">Додати</a>
     
-    <div style="margin-top: 15px;">
+    <div class="pagination">
         <?php if ($page > 1): ?>
-            <button type="button"
-                onclick="window.location.href='<?= h(prev_page_url($page, $_GET)) ?>'">&laquo; Попередня
-            </button>
+            <a href="<?= h(prev_page_url($page, $_GET)) ?>">&laquo; Попередня</a>
         <?php endif; ?>
         
         <span> Сторінка <?= (int)$page ?> з <?= (int)$allpages ?> </span>
 
         <?php if ($page < $allpages): ?>
-            <button type="button"
-                onclick="window.location.href='<?= h(next_page_url($page, $_GET)) ?>'"> Наступна &raquo;
-            </button>
+            <a href="<?= h(next_page_url($page, $_GET)) ?>">Наступна &raquo;</a>
         <?php endif; ?>
     </div>
 </footer>

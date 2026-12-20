@@ -5,13 +5,12 @@ require_once __DIR__ . '/../../src/helper.php';
 
 function message_out(array $messages): void {
     foreach ($messages as $msg) {
-        $color = $msg['type'] === 'success' ? 'green' : 'red';
-        echo '<div style="color:' . $color . ';margin-bottom:10px">'
+        $class = $msg['type'] === 'success' ? 'success' : 'error';
+        echo '<div class="message ' . $class . '">'
             . h($msg['text']) . '</div>';
     }
 }
 
-// Один параметр запиту для кожного перевіреного ID.
 function grades_marks(array $ids): string {
     if (!$ids) {
         throw new InvalidArgumentException('Порожній список.');
@@ -60,23 +59,81 @@ function selected_grades_id(array $ids): ?array {
     return $id_arr;
 }
 
-function unique(string $variable, string $selected = ''): string {
+function unique(string $variable, string $selected = '', bool $filter = false): string {
+
     if ($variable === 'ID_attendance') {
-        $q = db()->prepare('SELECT ID_attendance FROM `ATTENDANCE` ORDER BY ID_attendance');
+        if ($filter) {
+            $q = db()->prepare(
+                "SELECT a.ID_attendance,
+                        CONCAT_WS(' · ', CONCAT_WS(' ', st.last_name, st.first_name, st.patronymic),
+                                  st.group_name, sub.name, s.lesson_date, s.lesson_time, s.lesson_type,
+                                  CASE WHEN a.is_present = 1 THEN 'Присутній'
+                                       WHEN a.is_present = 0 THEN 'Відсутній'
+                                       ELSE 'Невідомо' END)
+                 FROM ATTENDANCE a
+                 JOIN STUDENT st ON st.ID_student = a.ID_student
+                 JOIN SCHEDULE s ON s.ID_schedule = a.ID_schedule
+                 JOIN SUBJECT sub ON sub.ID_subject = s.subject_code
+                 WHERE a.ID_attendance IN (SELECT DISTINCT ID_attendance FROM GRADES)
+                 ORDER BY st.last_name, st.first_name, s.lesson_date, s.lesson_time, a.ID_attendance"
+            );
+        } else {
+            $q = db()->prepare(
+                "SELECT a.ID_attendance,
+                        CONCAT_WS(' · ', CONCAT_WS(' ', st.last_name, st.first_name, st.patronymic),
+                                  st.group_name, sub.name, s.lesson_date, s.lesson_time, s.lesson_type,
+                                  CASE WHEN a.is_present = 1 THEN 'Присутній'
+                                       WHEN a.is_present = 0 THEN 'Відсутній'
+                                       ELSE 'Невідомо' END)
+                 FROM ATTENDANCE a
+                 JOIN STUDENT st ON st.ID_student = a.ID_student
+                 JOIN SCHEDULE s ON s.ID_schedule = a.ID_schedule
+                 JOIN SUBJECT sub ON sub.ID_subject = s.subject_code
+                 ORDER BY st.last_name, st.first_name, s.lesson_date, s.lesson_time, a.ID_attendance"
+            );
+        }
     } else {
         throw new InvalidArgumentException('Недозволений стовпець');
     }
+
     $q->execute();
-    $arr  = $q->fetchAll(PDO::FETCH_COLUMN);
-    $v = ''; 
- 
-    foreach ($arr as $r){
-        $row = (string)$r;
-        $check = $row === $selected ? ' selected' : '';
-        $v .= '<option value="' . h($row) . '"' . $check . '>'
-            . h($row) . '</option>' . "\n";
+    $arr = $q->fetchAll(PDO::FETCH_KEY_PAIR);
+
+    $v = '';
+    foreach ($arr as $id => $name) {
+        $check = (string)$id === $selected ? ' selected' : '';
+        $v .= '<option value="' . h((string)$id) . '"' . $check . '>'
+            . h((string)$name) . '</option>' . "\n";
     }
+
     return $v;
+}
+
+function chang_fild(array $arr): array {
+    if (!$arr) {
+        return $arr;
+    }
+
+    $q = db()->prepare(
+        "SELECT a.ID_attendance,
+                CONCAT_WS(' · ', CONCAT_WS(' ', st.last_name, st.first_name, st.patronymic),
+                          st.group_name, sub.name, s.lesson_date, s.lesson_time, s.lesson_type,
+                          CASE WHEN a.is_present = 1 THEN 'Присутній'
+                               WHEN a.is_present = 0 THEN 'Відсутній'
+                               ELSE 'Невідомо' END)
+         FROM ATTENDANCE a
+         JOIN STUDENT st ON st.ID_student = a.ID_student
+         JOIN SCHEDULE s ON s.ID_schedule = a.ID_schedule
+         JOIN SUBJECT sub ON sub.ID_subject = s.subject_code"
+    );
+    $q->execute();
+    $attendanceNames = $q->fetchAll(PDO::FETCH_KEY_PAIR);
+
+    foreach ($arr as $i => $row) {
+        $arr[$i]['attendance_name'] = $attendanceNames[$row['ID_attendance']] ?? 'Невідомо';
+    }
+
+    return $arr;
 }
 
 function next_page_url(int $page, array $parameters): string {
@@ -93,7 +150,6 @@ function valid(array &$record): ?array
 {
     $hasErrors = false;
     $data = [];
-    // Отримання та перевірка типів вхідних даних.
     foreach (['ID_attendance', 'score', 'grade_type', 'updated_at', 'description'] as $field) {
 
         $value = $_POST[$field] ?? '';
@@ -108,7 +164,6 @@ function valid(array &$record): ?array
         $data[$field] = trim($value);
     }
 
-    // Збереження введених значень для HTML-форми.
     $record = $data;
 
     if ($hasErrors) {

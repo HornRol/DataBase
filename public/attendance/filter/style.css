@@ -1,0 +1,81 @@
+* { box-sizing: border-box; }
+html { color-scheme: dark; }
+body {
+    margin: 0;
+    padding: 26px 14px;
+    min-height: 100vh;
+    min-height: 100dvh;
+    display: flex;
+    background: #242824;
+    color: #f0f4ed;
+    font: 15px/1.45 "Segoe UI", Arial, sans-serif;
+}
+
+main {
+    position: relative;
+    width: min(100%, 480px);
+    min-width: 0;
+    margin: auto;
+    padding: clamp(20px, 4vw, 32px);
+    border: 1px solid #576354;
+    border-radius: 22px;
+    background: #414e40;
+    box-shadow: 0 24px 70px #10171060;
+}
+h1 {
+    margin: 0 36px 24px 0;
+    font-size: clamp(22px, 3vw, 26px);
+    line-height: 1.25;
+    letter-spacing: -.02em;
+}
+a { color: #dce7d6; text-decoration: none; }
+a:hover { color: white; text-decoration: underline; }
+.close {
+    position: absolute;
+    top: 16px;
+    right: 15px;
+    width: 38px;
+    line-height: 38px;
+    font-size: 28px;
+    text-align: center;
+    border-radius: 50%;
+}
+.close:hover { background: #495647; text-decoration: none; }
+
+form { display: grid; grid-template-columns: minmax(0, 1fr); gap: 15px; }
+label { display: grid; gap: 6px; min-width: 0; color: #e3ebdf; font-weight: 500; }
+input, select, textarea, button {
+    width: 100%;
+    min-width: 0;
+    padding: 12px 13px;
+    min-height: 46px;
+    border-radius: 11px;
+    border: 1px solid #82907e;
+    background: #242a24;
+    color: #f5f8f3;
+    font: 400 16px/1.3 "Segoe UI", Arial, sans-serif;
+}
+textarea { resize: vertical; }
+select { text-overflow: ellipsis; cursor: pointer; }
+input[readonly] { color: #c3cec0; background: #30382f; }
+:focus-visible { outline: 3px solid #c5d9bc; outline-offset: 2px; }
+
+button {
+    margin-top: 6px;
+    background: #c3cec0;
+    border-color: #c3cec0;
+    color: #1e2a1c;
+    font-weight: 600;
+    cursor: pointer;
+}
+button:hover { background: #dce9d4; }
+form > a { text-align: center; padding: 3px; }
+
+.message {
+    border-radius: 9px;
+    padding: 11px 15px;
+    margin-bottom: 14px;
+    overflow-wrap: anywhere;
+}
+.success { background: #41573e; color: #e8f9df; }
+.error { background: #593936; color: #ffdfd9; }
