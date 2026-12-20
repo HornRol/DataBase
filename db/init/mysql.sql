@@ -69,7 +69,7 @@ CREATE TABLE IF NOT EXISTS `SUBJECT` (
 
 CREATE TABLE IF NOT EXISTS `SCHEDULE` (
     `ID_schedule` int AUTO_INCREMENT,
-    `name_group` VARCHAR(10) NULL,
+    `name_group` VARCHAR(10) NOT NULL,
     `subject_code` char(6) NOT NULL,
     `ID_teacher` int NOT NULL,
     `lesson_date` date NOT NULL,

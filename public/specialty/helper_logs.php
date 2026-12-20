@@ -132,7 +132,7 @@ function prev_page_url(int $page, array $parameters): string {
     return '?' . http_build_query($parameters);
 }
 
-function valid(array &$record): ?array
+function valid(array &$record, ?string $id = null): ?array
 {
     $hasErrors = false;
     $data = [];
@@ -174,5 +174,29 @@ function valid(array &$record): ?array
     }
     if ($data['description'] === '') $data['description'] = null;
 
-    return $hasErrors ? null : $data;
+    if ($hasErrors) return null;
+
+    $sql = 'SELECT 1 FROM `SPECIALTY`
+            WHERE ID_specialty = :ID_specialty
+              AND name = :name';
+
+    $parameters = [
+        'ID_specialty' => $data['ID_specialty'],
+        'name' => $data['name']
+    ];
+
+    if ($id !== null) {
+        $sql .= ' AND ID_specialty <> :id';
+        $parameters['id'] = $id;
+    }
+
+    $query = db()->prepare($sql . ' LIMIT 1');
+    $query->execute($parameters);
+
+    if ($query->fetchColumn()) {
+        flash('fail', 'Спеціальність із таким кодом і назвою вже існує.', 'ID_specialty');
+        return null;
+    }
+
+    return $data;
 }

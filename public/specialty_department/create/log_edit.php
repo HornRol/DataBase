@@ -63,7 +63,7 @@ if ($method === 'POST' && $editing) {
     [$department, $specialty] = explode(':', $id, 2);
     $key = ['old_department' => $department, 'old_specialty' => $specialty];
 
-    $data = valid($record);
+    $data = valid($record, $key);
 
     if ($data === null) {
         $messages = take_flash() ?? [];

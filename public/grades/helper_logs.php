@@ -138,7 +138,7 @@ function prev_page_url(int $page, array $parameters): string {
     return '?' . http_build_query($parameters);
 }
 
-function valid(array &$record): ?array
+function valid(array &$record, ?int $id = null): ?array
 {
     $hasErrors = false;
     $data = [];
@@ -225,5 +225,31 @@ function valid(array &$record): ?array
     }
     if ($data['description'] === '') $data['description'] = null;
 
-    return $hasErrors ? null : $data;
+    if ($hasErrors) return null;
+
+    $sql = 'SELECT 1 FROM `GRADES`
+            WHERE ID_attendance = :ID_attendance
+              AND score = :score
+              AND grade_type = :grade_type';
+
+    $parameters = [
+        'ID_attendance' => $data['ID_attendance'],
+        'score' => $data['score'],
+        'grade_type' => $data['grade_type']
+    ];
+
+    if ($id !== null) {
+        $sql .= ' AND ID_grade <> :id';
+        $parameters['id'] = $id;
+    }
+
+    $query = db()->prepare($sql . ' LIMIT 1');
+    $query->execute($parameters);
+
+    if ($query->fetchColumn()) {
+        flash('fail', 'Для цього студента на цьому занятті вже є така оцінка цього типу.');
+        return null;
+    }
+
+    return $data;
 }

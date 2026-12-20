@@ -114,7 +114,7 @@ function prev_page_url(int $page, array $parameters): string {
     return '?' . http_build_query($parameters);
 }
 
-function valid(array &$record): ?array
+function valid(array &$record, ?int $id = null): ?array
 {
     $hasErrors = false;
     $data = [];
@@ -150,5 +150,27 @@ function valid(array &$record): ?array
     }
     if ($data['description'] === '') $data['description'] = null;
 
-    return $hasErrors ? null : $data;
+    if ($hasErrors) return null;
+
+    $sql = 'SELECT 1 FROM `DEPARTMENT`
+            WHERE name = :name';
+
+    $parameters = [
+        'name' => $data['name']
+    ];
+
+    if ($id !== null) {
+        $sql .= ' AND ID_department <> :id';
+        $parameters['id'] = $id;
+    }
+
+    $query = db()->prepare($sql . ' LIMIT 1');
+    $query->execute($parameters);
+
+    if ($query->fetchColumn()) {
+        flash('fail', 'Департамент із такою назвою вже існує.', 'name');
+        return null;
+    }
+
+    return $data;
 }

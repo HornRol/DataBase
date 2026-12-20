@@ -104,4 +104,3 @@ $query->bindValue(':offset',($page - 1) * $group_list,PDO::PARAM_INT);
 $query->execute();
 
 $groups = $query->fetchAll(PDO::FETCH_ASSOC);
-$groups = chang_fild($groups);

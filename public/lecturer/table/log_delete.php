@@ -32,7 +32,6 @@ if ($method === 'GET' && $action === 'confirm_delete') {
         if (count($selected) !== count($ids)) {
             throw new RuntimeException('Список змінився.');
         }
-        $selected = chang_fild($selected);
     } catch (Throwable $e) {
         error_log($e->getMessage());
         flash('fail', 'Не вдалося перевірити вибрані записи.');

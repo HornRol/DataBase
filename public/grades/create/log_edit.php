@@ -85,7 +85,7 @@ if ($method === 'POST' && $editing) {
         return;
     }
 
-    $data = valid($record);
+    $data = valid($record, $id);
 
     $record['ID_grade'] = $id;
 

@@ -118,13 +118,6 @@ function unique(string $variable, string $selected = '', bool $filter = false): 
     return $v;
 }
 
-function chang_fild(array $arr): array {
-    foreach ($arr as $i => $row) {
-        $arr[$i]['department_name'] = $row['department_name'] ?? 'Невідомо';
-    }
-    return $arr;
-}
-
 function next_page_url(int $page, array $parameters): string {
     $parameters['page'] = $page + 1;
     return '?' . http_build_query($parameters);
@@ -135,7 +128,7 @@ function prev_page_url(int $page, array $parameters): string {
     return '?' . http_build_query($parameters);
 }
 
-function valid(array &$record): ?array
+function valid(array &$record, ?int $id = null): ?array
 {
     $hasErrors = false;
     $data = [];
@@ -232,5 +225,31 @@ function valid(array &$record): ?array
     }
     if ($data['description'] === '') $data['description'] = null;
 
-    return $hasErrors ? null : $data;
+    if ($hasErrors) return null;
+
+    $sql = 'SELECT 1 FROM `TEACHER`
+            WHERE last_name = :last_name
+              AND first_name = :first_name
+              AND ID_department = :ID_department';
+
+    $parameters = [
+        'last_name' => $data['last_name'],
+        'first_name' => $data['first_name'],
+        'ID_department' => $data['ID_department']
+    ];
+
+    if ($id !== null) {
+        $sql .= ' AND ID_teacher <> :id';
+        $parameters['id'] = $id;
+    }
+
+    $query = db()->prepare($sql . ' LIMIT 1');
+    $query->execute($parameters);
+
+    if ($query->fetchColumn()) {
+        flash('fail', 'Викладач із таким прізвищем та іменем уже є в цьому департаменті.');
+        return null;
+    }
+
+    return $data;
 }

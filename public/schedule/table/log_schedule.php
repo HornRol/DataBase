@@ -150,4 +150,3 @@ $query->bindValue(':offset',($page - 1) * $schedule_list,PDO::PARAM_INT);
 $query->execute();
 
 $schedules = $query->fetchAll(PDO::FETCH_ASSOC);
-$schedules = chang_fild($schedules);

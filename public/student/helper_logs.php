@@ -126,7 +126,7 @@ function prev_page_url(int $page, array $parameters): string {
     return '?' . http_build_query($parameters);
 }
 
-function valid(array &$record): ?array {
+function valid(array &$record, ?int $id = null): ?array {
 
     $hasErrors = false;
     $data = [];
@@ -246,6 +246,32 @@ function valid(array &$record): ?array {
 
         $data['email'] = $data['email'] !== ''
             ? $data['email'] : null;
+
+        $sql = 'SELECT 1 FROM STUDENT
+                WHERE last_name = :last_name
+                  AND first_name = :first_name
+                  AND status = :status
+                  AND group_name = :group_name';
+
+        $parameters = [
+            'last_name' => $data['last_name'],
+            'first_name' => $data['first_name'],
+            'status' => $data['status'],
+            'group_name' => $data['group_name']
+        ];
+
+        if ($id !== null) {
+            $sql .= ' AND ID_student <> :id';
+            $parameters['id'] = $id;
+        }
+
+        $query = db()->prepare($sql . ' LIMIT 1');
+        $query->execute($parameters);
+
+        if ($query->fetchColumn()) {
+            flash('fail', 'Студент із такими даними вже існує.');
+            return null;
+        }
 
         return $data;
     }

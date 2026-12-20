@@ -59,7 +59,7 @@ if ($method === 'POST' && $editing) {
 
     $id = $ids[0];
 
-    $data = valid($record);
+    $data = valid($record, $id);
 
     $record['ID_schedule'] = $id;
 

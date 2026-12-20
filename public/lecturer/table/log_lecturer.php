@@ -146,4 +146,3 @@ $query->bindValue(':offset',($page - 1) * $lecturer_list,PDO::PARAM_INT);
 $query->execute();
 
 $lecturers = $query->fetchAll(PDO::FETCH_ASSOC);
-$lecturers = chang_fild($lecturers);

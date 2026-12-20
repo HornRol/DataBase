@@ -148,7 +148,7 @@ function prev_page_url(int $page, array $parameters): string {
     return '?' . http_build_query($parameters);
 }
 
-function valid(array &$record): ?array
+function valid(array &$record, ?int $id = null): ?array
 {
     $hasErrors = false;
     $data = [];
@@ -210,5 +210,31 @@ function valid(array &$record): ?array
     }
     if ($data['description'] === '') $data['description'] = null;
 
-    return $hasErrors ? null : $data;
+    if ($hasErrors) return null;
+
+    $sql = 'SELECT 1 FROM `ATTENDANCE`
+            WHERE ID_student = :ID_student
+              AND ID_schedule = :ID_schedule
+              AND is_present = :is_present';
+
+    $parameters = [
+        'ID_student' => $data['ID_student'],
+        'ID_schedule' => $data['ID_schedule'],
+        'is_present' => $data['is_present']
+    ];
+
+    if ($id !== null) {
+        $sql .= ' AND ID_attendance <> :id';
+        $parameters['id'] = $id;
+    }
+
+    $query = db()->prepare($sql . ' LIMIT 1');
+    $query->execute($parameters);
+
+    if ($query->fetchColumn()) {
+        flash('fail', 'Відвідування цього заняття для студента вже записано.', 'ID_schedule');
+        return null;
+    }
+
+    return $data;
 }

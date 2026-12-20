@@ -134,15 +134,6 @@ function unique(string $variable, string $selected = '', bool $filter = false): 
     return $v;
 }
 
-function chang_fild(array $arr): array {
-    foreach ($arr as $i => $row) {
-        $arr[$i]['subject_name'] = $row['subject_name'] ?? 'Невідомо';
-        $arr[$i]['teacher_name'] = $row['teacher_name'] ?? 'Невідомо';
-        $arr[$i]['group_label'] = $row['group_label'] ?? 'Без групи';
-    }
-    return $arr;
-}
-
 function next_page_url(int $page, array $parameters): string {
     $parameters['page'] = $page + 1;
     return '?' . http_build_query($parameters);
@@ -153,7 +144,7 @@ function prev_page_url(int $page, array $parameters): string {
     return '?' . http_build_query($parameters);
 }
 
-function valid(array &$record): ?array
+function valid(array &$record, ?int $id = null): ?array
 {
     $hasErrors = false;
     $data = [];
@@ -266,5 +257,39 @@ function valid(array &$record): ?array
     }
     if ($data['description'] === '') $data['description'] = null;
 
-    return $hasErrors ? null : $data;
+    if ($hasErrors) return null;
+
+    $sql = 'SELECT 1 FROM `SCHEDULE`
+            WHERE name_group = :name_group
+              AND subject_code = :subject_code
+              AND ID_teacher = :ID_teacher
+              AND lesson_date = :lesson_date
+              AND lesson_time = :lesson_time
+              AND lesson_type = :lesson_type
+              AND status = :status';
+
+    $parameters = [
+        'name_group' => $data['name_group'],
+        'subject_code' => $data['subject_code'],
+        'ID_teacher' => $data['ID_teacher'],
+        'lesson_date' => $data['lesson_date'],
+        'lesson_time' => $data['lesson_time'],
+        'lesson_type' => $data['lesson_type'],
+        'status' => $data['status']
+    ];
+
+    if ($id !== null) {
+        $sql .= ' AND ID_schedule <> :id';
+        $parameters['id'] = $id;
+    }
+
+    $query = db()->prepare($sql . ' LIMIT 1');
+    $query->execute($parameters);
+
+    if ($query->fetchColumn()) {
+        flash('fail', 'Таке заняття вже є в розкладі.');
+        return null;
+    }
+
+    return $data;
 }

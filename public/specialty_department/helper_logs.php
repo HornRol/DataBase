@@ -100,14 +100,6 @@ function unique(string $variable, string $selected = '', bool $filter = false): 
     return $v;
 }
 
-function chang_fild(array $arr): array {
-    foreach ($arr as $i => $row) {
-        $arr[$i]['specialty_name'] = $row['specialty_name'] ?? 'Невідомо';
-        $arr[$i]['department_name'] = $row['department_name'] ?? 'Невідомо';
-    }
-    return $arr;
-}
-
 function next_page_url(int $page, array $parameters): string {
     $parameters['page'] = $page + 1;
     return '?' . http_build_query($parameters);
@@ -118,7 +110,7 @@ function prev_page_url(int $page, array $parameters): string {
     return '?' . http_build_query($parameters);
 }
 
-function valid(array &$record): ?array
+function valid(array &$record, ?array $key = null): ?array
 {
     $hasErrors = false;
     $data = [];
@@ -174,5 +166,29 @@ function valid(array &$record): ?array
     }
     if ($data['description'] === '') $data['description'] = null;
 
-    return $hasErrors ? null : $data;
+    if ($hasErrors) return null;
+
+    $sql = 'SELECT 1 FROM `SPECIALTY_DEPARTMENT`
+            WHERE ID_specialty = :ID_specialty
+              AND ID_department = :ID_department';
+
+    $parameters = [
+        'ID_specialty' => $data['ID_specialty'],
+        'ID_department' => $data['ID_department']
+    ];
+
+    if ($key !== null) {
+        $sql .= ' AND NOT (ID_department = :old_department AND ID_specialty = :old_specialty)';
+        $parameters += $key;
+    }
+
+    $query = db()->prepare($sql . ' LIMIT 1');
+    $query->execute($parameters);
+
+    if ($query->fetchColumn()) {
+        flash('fail', 'Ця спеціальність уже пов’язана з вибраним департаментом.', 'ID_department');
+        return null;
+    }
+
+    return $data;
 }

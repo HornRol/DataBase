@@ -99,4 +99,3 @@ $query->bindValue(':offset',($page - 1) * $specialty_department_list,PDO::PARAM_
 $query->execute();
 
 $specialty_departments = $query->fetchAll(PDO::FETCH_ASSOC);
-$specialty_departments = chang_fild($specialty_departments);
