@@ -15,16 +15,10 @@ $conditions = [];
 $type = (string)($_GET['type'] ?? 'start');
 
 $messages = take_flash() ?? [];
-$id_attendance = trim((string)($_GET['id_attendance'] ?? $_GET['ID_attendance'] ?? ''));
 $id_student = trim((string)($_GET['id_student'] ?? $_GET['ID_student'] ?? ''));
 $id_schedule = trim((string)($_GET['id_schedule'] ?? $_GET['ID_schedule'] ?? ''));
 $is_present = trim((string)($_GET['is_present'] ?? ''));
 $description = trim((string)($_GET['description'] ?? ''));
-
-if ($id_attendance !== '') {
-    $conditions[] = 'a.ID_attendance = :id_attendance';
-    $parameters['id_attendance'] = $id_attendance;
-}
 
 if ($id_student !== '') {
     $conditions[] = 'a.ID_student = :id_student';
@@ -87,14 +81,16 @@ $allpages = max(1, (int)ceil($count / $attendance_list));
 $page = min($page, $allpages);
 
 $query = db()->prepare(
-    "SELECT a.*, CONCAT_WS(' · ', CONCAT_WS(' ', st.last_name, st.first_name, st.patronymic), st.group_name) AS student_name,
-           CONCAT_WS(' · ', sub.name, COALESCE(s.name_group, 'Без групи'),
+    "SELECT a.*, CONCAT_WS(' · ', CONCAT_WS(' ', st.last_name, st.first_name, st.patronymic), sg.group_name) AS student_name,
+           CONCAT_WS(' · ', sub.name, COALESCE(lg.group_name, 'Без групи'),
                      s.lesson_date, s.lesson_time, s.lesson_type,
                      CONCAT_WS(' ', t.last_name, t.first_name, t.patronymic)) AS lesson_name
     FROM ATTENDANCE a
     LEFT JOIN STUDENT st ON st.ID_student = a.ID_student
     LEFT JOIN SCHEDULE s ON s.ID_schedule = a.ID_schedule
-    LEFT JOIN SUBJECT sub ON sub.ID_subject = s.subject_code
+    LEFT JOIN SUBJECT sub ON sub.ID_subject = s.ID_subject
+    LEFT JOIN `GROUP` sg ON sg.ID_group = st.ID_group
+    LEFT JOIN `GROUP` lg ON lg.ID_group = s.ID_group
     LEFT JOIN TEACHER t ON t.ID_teacher = s.ID_teacher
     $where
     ORDER BY a.ID_attendance

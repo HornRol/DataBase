@@ -15,9 +15,8 @@ $conditions = [];
 $type = (string)($_GET['type'] ?? 'start');
 
 $messages = take_flash() ?? [];
-$id_schedule = trim((string)($_GET['id_schedule'] ?? $_GET['ID_schedule'] ?? ''));
-$name_group = trim((string)($_GET['name_group'] ?? ''));
-$subject_code = trim((string)($_GET['subject_code'] ?? ''));
+$ID_group = trim((string)($_GET['ID_group'] ?? ''));
+$ID_subject = trim((string)($_GET['ID_subject'] ?? ''));
 $id_teacher = trim((string)($_GET['id_teacher'] ?? $_GET['ID_teacher'] ?? ''));
 $lesson_date = trim((string)($_GET['lesson_date'] ?? ''));
 $lesson_time = trim((string)($_GET['lesson_time'] ?? ''));
@@ -27,19 +26,14 @@ $link = trim((string)($_GET['link'] ?? ''));
 $status = trim((string)($_GET['status'] ?? ''));
 $description = trim((string)($_GET['description'] ?? ''));
 
-if ($id_schedule !== '') {
-    $conditions[] = 's.ID_schedule = :id_schedule';
-    $parameters['id_schedule'] = $id_schedule;
+if ($ID_group !== '') {
+    $conditions[] = 's.ID_group = :ID_group';
+    $parameters['ID_group'] = $ID_group;
 }
 
-if ($name_group !== '') {
-    $conditions[] = 's.name_group = :name_group';
-    $parameters['name_group'] = $name_group;
-}
-
-if ($subject_code !== '') {
-    $conditions[] = 's.subject_code = :subject_code';
-    $parameters['subject_code'] = $subject_code;
+if ($ID_subject !== '') {
+    $conditions[] = 's.ID_subject = :ID_subject';
+    $parameters['ID_subject'] = $ID_subject;
 }
 
 if ($id_teacher !== '') {
@@ -127,9 +121,9 @@ $query = db()->prepare(
            CONCAT_WS(' ', t.last_name, t.first_name, t.patronymic) AS teacher_name,
            gr.group_name AS group_label
     FROM SCHEDULE s
-    LEFT JOIN SUBJECT sub ON sub.ID_subject = s.subject_code
+    LEFT JOIN SUBJECT sub ON sub.ID_subject = s.ID_subject
     LEFT JOIN TEACHER t ON t.ID_teacher = s.ID_teacher
-    LEFT JOIN `GROUP` gr ON gr.group_name = s.name_group
+    LEFT JOIN `GROUP` gr ON gr.ID_group = s.ID_group
     $where
     ORDER BY s.lesson_date, s.lesson_time, s.ID_schedule
     LIMIT :limit OFFSET :offset"
@@ -150,3 +144,4 @@ $query->bindValue(':offset',($page - 1) * $schedule_list,PDO::PARAM_INT);
 $query->execute();
 
 $schedules = $query->fetchAll(PDO::FETCH_ASSOC);
+$schedules = chang_fild($schedules);

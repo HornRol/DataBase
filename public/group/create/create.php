@@ -22,10 +22,10 @@ require_once __DIR__ . '/log_create.php';
     <?= csrf_field() ?>
     <input type="hidden" name="type" value="<?= $editing ? 'edit' : 'create' ?>">
     <?php if ($editing): ?>
-        <input type="hidden" name="old_group[]" value="<?= h((string)$id) ?>">
+        <input type="hidden" name="id_group[]" value="<?= h((string)$id) ?>">
     <?php endif; ?>
     <label>Назва групи
-        <input name="group_name" type="text" value="<?= h($record['group_name'] ?? '') ?>" required maxlength="10" <?= $editing ? 'readonly' : '' ?>>
+        <input name="group_name" type="text" value="<?= h($record['group_name'] ?? '') ?>" required maxlength="10">
         <?php message_out($messages, 'group_name'); ?>
     </label>
     <label>Спеціальність

@@ -33,7 +33,7 @@ function delete_subjects(array $ids): int {
                 SELECT ID_attendance FROM ATTENDANCE
                 WHERE ID_schedule IN (
                     SELECT ID_schedule FROM SCHEDULE
-                    WHERE subject_code IN ($marks)
+                    WHERE ID_subject IN ($marks)
                 )
             )
         ");
@@ -43,12 +43,12 @@ function delete_subjects(array $ids): int {
             DELETE FROM `ATTENDANCE`
             WHERE ID_schedule IN (
                 SELECT ID_schedule FROM SCHEDULE
-                WHERE subject_code IN ($marks)
+                WHERE ID_subject IN ($marks)
             )
         ");
         $query->execute($ids);
 
-        $query = $pdo->prepare("DELETE FROM `SCHEDULE` WHERE subject_code IN ($marks)");
+        $query = $pdo->prepare("DELETE FROM `SCHEDULE` WHERE ID_subject IN ($marks)");
         $query->execute($ids);
 
         $query = $pdo->prepare("DELETE FROM `SUBJECT` WHERE ID_subject IN ($marks)");
@@ -75,10 +75,12 @@ function selected_subject_id(array $ids): ?array {
     $id_arr = [];
 
     foreach($ids as $id){
-        if (!is_string($id) || $id === '' || mb_strlen($id) > 6) {
+        $id_a = filter_var($id, FILTER_VALIDATE_INT, ['options' => ['min_range' => 1, 'max_range' => 2147483647]]); 
+        if($id_a === false){
+            flash('fail', 'Виберіть коректний ID.');
             return null;
         }
-        $id_arr[] = $id;
+        $id_arr[] = $id_a;
     }
     
     return $id_arr;
@@ -114,11 +116,11 @@ function prev_page_url(int $page, array $parameters): string {
     return '?' . http_build_query($parameters);
 }
 
-function valid(array &$record, ?string $id = null): ?array
+function valid(array &$record, ?int $id = null): ?array
 {
     $hasErrors = false;
     $data = [];
-    foreach (['ID_subject', 'name', 'total_hours', 'assessment_type', 'course_year', 'semester', 'description'] as $field) {
+    foreach (['name', 'total_hours', 'assessment_type', 'course_year', 'semester', 'description'] as $field) {
 
         $value = $_POST[$field] ?? '';
 
@@ -136,12 +138,6 @@ function valid(array &$record, ?string $id = null): ?array
 
     if ($hasErrors) {
         return null;
-    }
-
-    if (($data['ID_subject'] === '' ||
-        mb_strlen($data['ID_subject'], 'UTF-8') > 6)) {
-        flash('fail', 'Перевірте формат поля «Код предмета».', 'ID_subject');
-        $hasErrors = true;
     }
 
     if ($data['name'] === '' ||
@@ -183,11 +179,9 @@ function valid(array &$record, ?string $id = null): ?array
     if ($hasErrors) return null;
 
     $sql = 'SELECT 1 FROM `SUBJECT`
-            WHERE ID_subject = :ID_subject
-              AND name = :name';
+            WHERE name = :name';
 
     $parameters = [
-        'ID_subject' => $data['ID_subject'],
         'name' => $data['name']
     ];
 
@@ -200,7 +194,7 @@ function valid(array &$record, ?string $id = null): ?array
     $query->execute($parameters);
 
     if ($query->fetchColumn()) {
-        flash('fail', 'Предмет із таким кодом і назвою вже існує.', 'ID_subject');
+        flash('fail', 'Предмет із такою назвою вже існує.', 'name');
         return null;
     }
 

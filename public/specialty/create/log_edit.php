@@ -61,18 +61,17 @@ if ($method === 'POST' && $editing) {
 
     $data = valid($record, $id);
 
-    $record['ID_specialty'] = $id;
 
     if ($data === null) {
         $messages = take_flash() ?? [];
         return;
     }
 
-    unset($data['ID_specialty']);
     $data['id'] = $id;
 
     try {
         $sql = 'UPDATE SPECIALTY SET
+            specialty_code = :specialty_code,
             name = :name,
             description = :description
             WHERE ID_specialty = :id';
@@ -111,7 +110,11 @@ if ($method === 'POST' && $editing) {
     } catch (PDOException $e) {
         error_log($e->getMessage());
         if ((int)($e->errorInfo[1] ?? 0) === 1062) {
-            flash('fail', 'Спеціальність із такою назвою вже існує.', 'name');
+            if (str_contains($e->errorInfo[2] ?? '', 'specialty_code')) {
+                flash('fail', 'Такий код спеціальності вже існує.', 'specialty_code');
+            } else {
+                flash('fail', 'Спеціальність із такою назвою вже існує.', 'name');
+            }
         } else {
             flash('fail', 'Не вдалося оновити запис.');
         }

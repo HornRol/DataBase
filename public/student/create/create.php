@@ -56,11 +56,11 @@ require_once __DIR__ . '/log_create.php';
         <?php message_out($messages, 'status'); ?>
     </label>
     <label>Назва групи
-        <select name="group_name" required>
+        <select name="ID_group" required>
             <option value="">Оберіть значення</option>
-            <?= unique('group_name', $record['group_name'] ?? '') ?>
+            <?= unique('ID_group', $record['ID_group'] ?? '') ?>
         </select>
-        <?php message_out($messages, 'group_name'); ?>
+        <?php message_out($messages, 'ID_group'); ?>
     </label>
     <label>Опис
         <textarea name="description" rows="3"><?= h($record['description'] ?? '') ?></textarea>

@@ -15,13 +15,10 @@ require_once __DIR__ . '/../table/log_grades.php';
 <h1>Оцінки · Фільтрація</h1>
 <form method="GET" action="../table/grades.php">
     <input type="hidden" name="type" value="filter">
-    <label>ID
-        <input name="id_grade" type="number" value="<?= h($id_grade) ?>">
-    </label>
     <label>Група
-        <select name="group_name">
+        <select name="ID_group">
             <option value="">Усі</option>
-            <?= unique('group_name', $group, true) ?>
+            <?= unique('ID_group', $group, true) ?>
         </select>
     </label>
     <button type="submit" name="refresh" value="students" formaction="filter.php">Показати студентів</button>

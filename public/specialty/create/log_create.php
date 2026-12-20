@@ -13,9 +13,9 @@ if (!empty($creating) && $method === 'POST') {
 
     try {
         $sql = 'INSERT INTO SPECIALTY
-            (ID_specialty, name, description)
+            (specialty_code, name, description)
             VALUES
-            (:ID_specialty, :name, :description)';
+            (:specialty_code, :name, :description)';
 
         $result = db()->prepare($sql);
 
@@ -31,8 +31,8 @@ if (!empty($creating) && $method === 'POST') {
     } catch (PDOException $e) {
         error_log($e->getMessage());
         if ((int)($e->errorInfo[1] ?? 0) === 1062) {
-            if (str_contains($e->errorInfo[2] ?? '', 'PRIMARY')) {
-                flash('fail', 'Такий код спеціальності вже існує.', 'ID_specialty');
+            if (str_contains($e->errorInfo[2] ?? '', 'specialty_code')) {
+                flash('fail', 'Такий код спеціальності вже існує.', 'specialty_code');
             } else {
                 flash('fail', 'Спеціальність із такою назвою вже існує.', 'name');
             }

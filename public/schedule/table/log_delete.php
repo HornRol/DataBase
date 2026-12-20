@@ -26,9 +26,9 @@ if ($method === 'GET' && $action === 'confirm_delete') {
                    CONCAT_WS(' ', t.last_name, t.first_name, t.patronymic) AS teacher_name,
                    gr.group_name AS group_label
             FROM SCHEDULE s
-            LEFT JOIN SUBJECT sub ON sub.ID_subject = s.subject_code
+            LEFT JOIN SUBJECT sub ON sub.ID_subject = s.ID_subject
             LEFT JOIN TEACHER t ON t.ID_teacher = s.ID_teacher
-            LEFT JOIN `GROUP` gr ON gr.group_name = s.name_group
+            LEFT JOIN `GROUP` gr ON gr.ID_group = s.ID_group
             WHERE s.ID_schedule IN ($marks) ORDER BY s.ID_schedule"
         );
         $query->execute($ids);
@@ -36,6 +36,7 @@ if ($method === 'GET' && $action === 'confirm_delete') {
         if (count($selected) !== count($ids)) {
             throw new RuntimeException('Список змінився.');
         }
+        $selected = chang_fild($selected);
     } catch (Throwable $e) {
         error_log($e->getMessage());
         flash('fail', 'Не вдалося перевірити вибрані записи.');

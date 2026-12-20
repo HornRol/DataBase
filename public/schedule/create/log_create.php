@@ -13,9 +13,9 @@ if (!empty($creating) && $method === 'POST') {
 
     try {
         $sql = 'INSERT INTO SCHEDULE
-            (name_group, subject_code, ID_teacher, lesson_date, lesson_time, lesson_type, classroom, link, status, description)
+            (ID_group, ID_subject, ID_teacher, lesson_date, lesson_time, lesson_type, classroom, link, status, description)
             VALUES
-            (:name_group, :subject_code, :ID_teacher, :lesson_date, :lesson_time, :lesson_type, :classroom, :link, :status, :description)';
+            (:ID_group, :ID_subject, :ID_teacher, :lesson_date, :lesson_time, :lesson_type, :classroom, :link, :status, :description)';
 
         $result = db()->prepare($sql);
 

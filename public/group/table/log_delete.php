@@ -25,13 +25,14 @@ if ($method === 'GET' && $action === 'confirm_delete') {
             "SELECT g.*, sp.name AS specialty_name
             FROM `GROUP` g
             LEFT JOIN SPECIALTY sp ON sp.ID_specialty = g.ID_specialty
-            WHERE g.group_name IN ($marks) ORDER BY g.group_name"
+            WHERE g.ID_group IN ($marks) ORDER BY g.ID_group"
         );
         $query->execute($ids);
         $selected = $query->fetchAll(PDO::FETCH_ASSOC);
         if (count($selected) !== count($ids)) {
             throw new RuntimeException('Список змінився.');
         }
+        $selected = chang_fild($selected);
     } catch (Throwable $e) {
         error_log($e->getMessage());
         flash('fail', 'Не вдалося перевірити вибрані записи.');

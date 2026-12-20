@@ -15,9 +15,6 @@ require_once __DIR__ . '/../table/log_student.php';
 <h1>Студенти · Фільтрація</h1>
 <form method="GET" action="../table/student.php">
     <input type="hidden" name="type" value="filter">
-    <label>ID
-        <input name="id_student" type="number" value="<?= h($id_student > 0 ? (string)$id_student : '') ?>">
-    </label>
     <label>Прізвище
         <input name="last_name" type="text" value="<?= h($last_name) ?>" maxlength="30">
     </label>
@@ -43,9 +40,9 @@ require_once __DIR__ . '/../table/log_student.php';
         </select>
     </label>
     <label>Назва групи
-        <select name="group_name">
+        <select name="ID_group">
             <option value="">Усі</option>
-            <?= unique('group_name', $group_name, true) ?>
+            <?= unique('ID_group', $ID_group, true) ?>
         </select>
     </label>
     <label>Опис

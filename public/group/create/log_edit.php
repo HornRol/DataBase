@@ -22,7 +22,7 @@ if ($method === 'GET' && $editing) {
 
     try {
         $query = db()->prepare(
-            'SELECT * FROM `GROUP` WHERE group_name = :id'
+            'SELECT * FROM `GROUP` WHERE ID_group = :id'
         );
 
         $query->execute(['id' => $id]);
@@ -49,7 +49,7 @@ if ($method === 'GET' && $editing) {
 if ($method === 'POST' && $editing) {
     csrf_token_check();
 
-    $raw = $_POST['old_group'] ?? [];
+    $raw = $_POST['id_group'] ?? [];
     $ids = is_array($raw) ? selected_group_id($raw) : null;
 
     if ($ids === null || count($ids) !== 1) {
@@ -61,22 +61,21 @@ if ($method === 'POST' && $editing) {
 
     $data = valid($record, $id);
 
-    $record['group_name'] = $id;
 
     if ($data === null) {
         $messages = take_flash() ?? [];
         return;
     }
 
-    unset($data['group_name']);
     $data['id'] = $id;
 
     try {
         $sql = 'UPDATE `GROUP` SET
+            group_name = :group_name,
             ID_specialty = :ID_specialty,
             enrollment_year = :enrollment_year,
             comment = :comment
-            WHERE group_name = :id';
+            WHERE ID_group = :id';
 
         $result = db()->prepare($sql);
 
@@ -87,8 +86,8 @@ if ($method === 'POST' && $editing) {
         if ($result->rowCount() === 0) {
 
             $query = db()->prepare(
-                'SELECT group_name FROM `GROUP`
-                 WHERE group_name = :id'
+                'SELECT ID_group FROM `GROUP`
+                 WHERE ID_group = :id'
             );
 
             $query->execute(['id' => $id]);

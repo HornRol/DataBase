@@ -22,7 +22,7 @@ require_once __DIR__ . '/log_create.php';
     <?= csrf_field() ?>
     <input type="hidden" name="type" value="<?= $editing ? 'edit' : 'create' ?>">
     <?php if ($editing): ?>
-        <input type="hidden" name="id_pair[]" value="<?= h((string)$id) ?>">
+        <input type="hidden" name="id_specialty_department[]" value="<?= h((string)$id) ?>">
     <?php endif; ?>
     <label>Спеціальність
         <select name="ID_specialty" required>

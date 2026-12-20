@@ -15,14 +15,13 @@ $conditions = [];
 $type = (string)($_GET['type'] ?? 'start');
 
 $messages = take_flash() ?? [];
-$id_grade = trim((string)($_GET['id_grade'] ?? $_GET['ID_grade'] ?? ''));
 $id_attendance = trim((string)($_GET['id_attendance'] ?? $_GET['ID_attendance'] ?? ''));
 $score = trim((string)($_GET['score'] ?? ''));
 $grade_type = trim((string)($_GET['grade_type'] ?? ''));
 $updated_at = trim((string)($_GET['updated_at'] ?? ''));
 $description = trim((string)($_GET['description'] ?? ''));
 
-$group = trim((string)($_GET['group_name'] ?? ''));
+$group = trim((string)($_GET['ID_group'] ?? ''));
 $student = trim((string)($_GET['ID_student'] ?? ''));
 if (($_GET['refresh'] ?? '') === 'students') {
     $student = '';
@@ -31,17 +30,12 @@ if (($_GET['refresh'] ?? '') === 'students') {
     $id_attendance = '';
 }
 if ($group !== '') {
-    $conditions[] = 'st.group_name = :group_name';
-    $parameters['group_name'] = $group;
+    $conditions[] = 'st.ID_group = :ID_group';
+    $parameters['ID_group'] = $group;
 }
 if ($student !== '') {
     $conditions[] = 'st.ID_student = :student';
     $parameters['student'] = $student;
-}
-
-if ($id_grade !== '') {
-    $conditions[] = 'g.ID_grade = :id_grade';
-    $parameters['id_grade'] = $id_grade;
 }
 
 if ($id_attendance !== '') {
@@ -113,14 +107,15 @@ $page = min($page, $allpages);
 
 $query = db()->prepare(
     "SELECT g.*, CONCAT_WS(' ', st.last_name, st.first_name, st.patronymic) AS student_name,
-           st.group_name, a.is_present, sub.name AS subject_name, s.lesson_type,
+           gr.group_name, a.is_present, sub.name AS subject_name, s.lesson_type,
            CONCAT_WS(' ', t.last_name, t.first_name, t.patronymic) AS teacher_name,
            s.lesson_date, s.lesson_time
     FROM GRADES g
     LEFT JOIN ATTENDANCE a ON a.ID_attendance = g.ID_attendance
     LEFT JOIN STUDENT st ON st.ID_student = a.ID_student
     LEFT JOIN SCHEDULE s ON s.ID_schedule = a.ID_schedule
-    LEFT JOIN SUBJECT sub ON sub.ID_subject = s.subject_code
+    LEFT JOIN SUBJECT sub ON sub.ID_subject = s.ID_subject
+    LEFT JOIN `GROUP` gr ON gr.ID_group = st.ID_group
     LEFT JOIN TEACHER t ON t.ID_teacher = s.ID_teacher
     $where
     ORDER BY g.ID_grade

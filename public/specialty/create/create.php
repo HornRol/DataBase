@@ -25,8 +25,8 @@ require_once __DIR__ . '/log_create.php';
         <input type="hidden" name="id_specialty[]" value="<?= h((string)$id) ?>">
     <?php endif; ?>
     <label>Код спеціальності
-        <input name="ID_specialty" type="text" value="<?= h($record['ID_specialty'] ?? '') ?>" required maxlength="3" <?= $editing ? 'readonly' : '' ?>>
-        <?php message_out($messages, 'ID_specialty'); ?>
+        <input name="specialty_code" type="text" value="<?= h($record['specialty_code'] ?? '') ?>" required maxlength="3">
+        <?php message_out($messages, 'specialty_code'); ?>
     </label>
     <label>Назва
         <input name="name" type="text" value="<?= h($record['name'] ?? '') ?>" required maxlength="200">

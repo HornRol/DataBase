@@ -13,7 +13,7 @@ if ($method === 'GET' && $action === 'confirm_delete') {
         : null;
 
     if (!$ids) {
-        flash('fail', 'Виберіть хоча б одного студента.');
+        flash('fail', 'Виберіть від 1 до 50 записів.');
         redirect('student.php');
         exit;
     }
@@ -21,7 +21,7 @@ if ($method === 'GET' && $action === 'confirm_delete') {
     $ids = array_values(array_unique($ids));
     try {
         $marks = student_marks($ids);
-        $query = db()->prepare("SELECT * FROM STUDENT WHERE ID_student IN ($marks) ORDER BY ID_student");
+        $query = db()->prepare("SELECT st.*, gr.group_name FROM STUDENT st JOIN `GROUP` gr ON gr.ID_group = st.ID_group WHERE st.ID_student IN ($marks) ORDER BY st.ID_student");
         $query->execute($ids);
         $selected = $query->fetchAll(PDO::FETCH_ASSOC);
         if (count($selected) !== count($ids)) {

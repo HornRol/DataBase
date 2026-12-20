@@ -33,8 +33,8 @@ function delete_specialties(array $ids): int {
                 SELECT ID_attendance FROM ATTENDANCE
                 WHERE ID_student IN (
                     SELECT ID_student FROM STUDENT
-                    WHERE group_name IN (
-                        SELECT group_name FROM `GROUP`
+                    WHERE ID_group IN (
+                        SELECT ID_group FROM `GROUP`
                         WHERE ID_specialty IN ($marks)
                     )
                 )
@@ -46,8 +46,8 @@ function delete_specialties(array $ids): int {
             DELETE FROM `ATTENDANCE`
             WHERE ID_student IN (
                 SELECT ID_student FROM STUDENT
-                WHERE group_name IN (
-                    SELECT group_name FROM `GROUP`
+                WHERE ID_group IN (
+                    SELECT ID_group FROM `GROUP`
                     WHERE ID_specialty IN ($marks)
                 )
             )
@@ -56,8 +56,8 @@ function delete_specialties(array $ids): int {
 
         $query = $pdo->prepare("
             DELETE FROM `STUDENT`
-            WHERE group_name IN (
-                SELECT group_name FROM `GROUP`
+            WHERE ID_group IN (
+                SELECT ID_group FROM `GROUP`
                 WHERE ID_specialty IN ($marks)
             )
         ");
@@ -93,10 +93,12 @@ function selected_specialty_id(array $ids): ?array {
     $id_arr = [];
 
     foreach($ids as $id){
-        if (!is_string($id) || $id === '' || mb_strlen($id) > 3) {
+        $id_a = filter_var($id, FILTER_VALIDATE_INT, ['options' => ['min_range' => 1, 'max_range' => 2147483647]]); 
+        if($id_a === false){
+            flash('fail', 'Виберіть коректний ID.');
             return null;
         }
-        $id_arr[] = $id;
+        $id_arr[] = $id_a;
     }
     
     return $id_arr;
@@ -132,11 +134,11 @@ function prev_page_url(int $page, array $parameters): string {
     return '?' . http_build_query($parameters);
 }
 
-function valid(array &$record, ?string $id = null): ?array
+function valid(array &$record, ?int $id = null): ?array
 {
     $hasErrors = false;
     $data = [];
-    foreach (['ID_specialty', 'name', 'description'] as $field) {
+    foreach (['specialty_code', 'name', 'description'] as $field) {
 
         $value = $_POST[$field] ?? '';
 
@@ -156,9 +158,9 @@ function valid(array &$record, ?string $id = null): ?array
         return null;
     }
 
-    if (($data['ID_specialty'] === '' ||
-        mb_strlen($data['ID_specialty'], 'UTF-8') > 3)) {
-        flash('fail', 'Перевірте формат поля «Код спеціальності».', 'ID_specialty');
+    if (($data['specialty_code'] === '' ||
+        mb_strlen($data['specialty_code'], 'UTF-8') > 3)) {
+        flash('fail', 'Перевірте формат поля «Код спеціальності».', 'specialty_code');
         $hasErrors = true;
     }
 
@@ -177,11 +179,11 @@ function valid(array &$record, ?string $id = null): ?array
     if ($hasErrors) return null;
 
     $sql = 'SELECT 1 FROM `SPECIALTY`
-            WHERE ID_specialty = :ID_specialty
+            WHERE specialty_code = :specialty_code
               AND name = :name';
 
     $parameters = [
-        'ID_specialty' => $data['ID_specialty'],
+        'specialty_code' => $data['specialty_code'],
         'name' => $data['name']
     ];
 
@@ -194,7 +196,7 @@ function valid(array &$record, ?string $id = null): ?array
     $query->execute($parameters);
 
     if ($query->fetchColumn()) {
-        flash('fail', 'Спеціальність із таким кодом і назвою вже існує.', 'ID_specialty');
+        flash('fail', 'Спеціальність із таким кодом і назвою вже існує.', 'specialty_code');
         return null;
     }
 

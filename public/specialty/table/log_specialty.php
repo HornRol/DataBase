@@ -16,12 +16,18 @@ $type = (string)($_GET['type'] ?? 'start');
 
 $messages = take_flash() ?? [];
 $id_specialty = trim((string)($_GET['id_specialty'] ?? $_GET['ID_specialty'] ?? ''));
+$specialty_code = trim((string)($_GET['specialty_code'] ?? ''));
 $name = trim((string)($_GET['name'] ?? ''));
 $description = trim((string)($_GET['description'] ?? ''));
 
 if ($id_specialty !== '') {
     $conditions[] = 'ID_specialty = :id_specialty';
     $parameters['id_specialty'] = $id_specialty;
+}
+
+if ($specialty_code !== '') {
+    $conditions[] = 'specialty_code = :specialty_code';
+    $parameters['specialty_code'] = $specialty_code;
 }
 
 if ($name !== '') {

@@ -22,7 +22,7 @@ if ($method === 'GET' && $editing) {
 
     try {
         $query = db()->prepare(
-            'SELECT g.*, st.group_name, st.ID_student
+            'SELECT g.*, st.ID_group, st.ID_student
              FROM GRADES g
              JOIN ATTENDANCE a ON a.ID_attendance = g.ID_attendance
              JOIN STUDENT st ON st.ID_student = a.ID_student
@@ -53,7 +53,7 @@ if ($method === 'GET' && $editing) {
 $refresh = $method === 'POST' && in_array($_POST['refresh'] ?? '', ['students', 'lessons'], true);
 if ($refresh) {
     csrf_token_check();
-    foreach (['group_name', 'ID_student', 'score', 'grade_type', 'updated_at', 'description'] as $field) {
+    foreach (['ID_group', 'ID_student', 'score', 'grade_type', 'updated_at', 'description'] as $field) {
         $record[$field] = is_string($_POST[$field] ?? null) ? $_POST[$field] : '';
     }
     if ($_POST['refresh'] === 'students') {

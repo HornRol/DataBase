@@ -24,10 +24,6 @@ require_once __DIR__ . '/log_create.php';
     <?php if ($editing): ?>
         <input type="hidden" name="id_subject[]" value="<?= h((string)$id) ?>">
     <?php endif; ?>
-    <label>Код предмета
-        <input name="ID_subject" type="text" value="<?= h($record['ID_subject'] ?? '') ?>" required maxlength="6" <?= $editing ? 'readonly' : '' ?>>
-        <?php message_out($messages, 'ID_subject'); ?>
-    </label>
     <label>Назва
         <input name="name" type="text" value="<?= h($record['name'] ?? '') ?>" required maxlength="150">
         <?php message_out($messages, 'name'); ?>

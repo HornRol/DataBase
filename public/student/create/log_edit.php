@@ -79,7 +79,7 @@ if ($method === 'POST' && $editing) {
             phone = :phone,
             email = :email,
             status = :status,
-            group_name = :group_name,
+            ID_group = :ID_group,
             description = :description
             WHERE ID_student = :id';
 

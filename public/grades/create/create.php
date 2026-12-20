@@ -25,17 +25,17 @@ require_once __DIR__ . '/log_create.php';
         <input type="hidden" name="id_grade[]" value="<?= h((string)$id) ?>">
     <?php endif; ?>
     <label>Група
-        <select name="group_name" required>
+        <select name="ID_group" required>
             <option value="">Оберіть значення</option>
-            <?= unique('group_name', ($record['group_name'] ?? ''), false) ?>
+            <?= unique('ID_group', ($record['ID_group'] ?? ''), false) ?>
         </select>
-        <?php message_out($messages, 'group_name'); ?>
+        <?php message_out($messages, 'ID_group'); ?>
     </label>
     <button type="submit" name="refresh" value="students" formnovalidate>Показати студентів</button>
     <label>Студент
         <select name="ID_student" required>
             <option value="">Оберіть значення</option>
-            <?= unique('ID_student', (string)($record['ID_student'] ?? ''), false, ($record['group_name'] ?? '')) ?>
+            <?= unique('ID_student', (string)($record['ID_student'] ?? ''), false, ($record['ID_group'] ?? '')) ?>
         </select>
         <?php message_out($messages, 'ID_student'); ?>
     </label>
@@ -43,7 +43,7 @@ require_once __DIR__ . '/log_create.php';
     <label>Заняття
         <select name="ID_attendance" required>
             <option value="">Оберіть значення</option>
-            <?= unique('ID_attendance', (string)($record['ID_attendance'] ?? ''), false, ($record['group_name'] ?? ''), (string)($record['ID_student'] ?? '')) ?>
+            <?= unique('ID_attendance', (string)($record['ID_attendance'] ?? ''), false, ($record['ID_group'] ?? ''), (string)($record['ID_student'] ?? '')) ?>
         </select>
         <?php message_out($messages, 'ID_attendance'); ?>
     </label>

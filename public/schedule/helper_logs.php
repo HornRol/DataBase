@@ -76,24 +76,24 @@ function selected_schedule_id(array $ids): ?array {
 
 function unique(string $variable, string $selected = '', bool $filter = false): string {
 
-    if ($variable === 'name_group') {
+    if ($variable === 'ID_group') {
         if ($filter) {
             $q = db()->prepare(
-                "SELECT group_name, group_name FROM `GROUP`
-                 WHERE group_name IN (SELECT DISTINCT name_group FROM SCHEDULE)
+                "SELECT ID_group, group_name FROM `GROUP`
+                 WHERE ID_group IN (SELECT DISTINCT ID_group FROM SCHEDULE)
                  ORDER BY group_name"
             );
         } else {
             $q = db()->prepare(
-                "SELECT group_name, group_name FROM `GROUP`
+                "SELECT ID_group, group_name FROM `GROUP`
                  ORDER BY group_name"
             );
         }
-    } else if ($variable === 'subject_code') {
+    } else if ($variable === 'ID_subject') {
         if ($filter) {
             $q = db()->prepare(
                 "SELECT ID_subject, name FROM SUBJECT
-                 WHERE ID_subject IN (SELECT DISTINCT subject_code FROM SCHEDULE)
+                 WHERE ID_subject IN (SELECT DISTINCT ID_subject FROM SCHEDULE)
                  ORDER BY name"
             );
         } else {
@@ -134,6 +134,15 @@ function unique(string $variable, string $selected = '', bool $filter = false): 
     return $v;
 }
 
+function chang_fild(array $arr): array {
+    foreach ($arr as $i => $row) {
+        $arr[$i]['subject_name'] = $row['subject_name'] ?? 'Невідомо';
+        $arr[$i]['teacher_name'] = $row['teacher_name'] ?? 'Невідомо';
+        $arr[$i]['group_label'] = $row['group_label'] ?? 'Без групи';
+    }
+    return $arr;
+}
+
 function next_page_url(int $page, array $parameters): string {
     $parameters['page'] = $page + 1;
     return '?' . http_build_query($parameters);
@@ -148,7 +157,7 @@ function valid(array &$record, ?int $id = null): ?array
 {
     $hasErrors = false;
     $data = [];
-    foreach (['name_group', 'subject_code', 'ID_teacher', 'lesson_date', 'lesson_time', 'lesson_type', 'classroom', 'link', 'status', 'description'] as $field) {
+    foreach (['ID_group', 'ID_subject', 'ID_teacher', 'lesson_date', 'lesson_time', 'lesson_type', 'classroom', 'link', 'status', 'description'] as $field) {
 
         $value = $_POST[$field] ?? '';
 
@@ -168,28 +177,28 @@ function valid(array &$record, ?int $id = null): ?array
         return null;
     }
 
-    if ($data['name_group'] === '' ||
-        mb_strlen($data['name_group'], 'UTF-8') > 10) {
-        flash('fail', 'Перевірте формат поля «Група».', 'name_group');
+    if ($data['ID_group'] === '' ||
+        filter_var($data['ID_group'], FILTER_VALIDATE_INT, ['options' => ['min_range' => 1, 'max_range' => 2147483647]]) === false) {
+        flash('fail', 'Перевірте формат поля «Група».', 'ID_group');
         $hasErrors = true;
     } else {
-        $query = db()->prepare('SELECT 1 FROM `GROUP` WHERE group_name = ?');
-        $query->execute([$data['name_group']]);
+        $query = db()->prepare('SELECT 1 FROM `GROUP` WHERE ID_group = ?');
+        $query->execute([$data['ID_group']]);
         if (!$query->fetchColumn()) {
-            flash('fail', 'Виберіть наявний запис для поля «Група».', 'name_group');
+            flash('fail', 'Виберіть наявний запис для поля «Група».', 'ID_group');
             $hasErrors = true;
         }
     }
 
-    if ($data['subject_code'] === '' ||
-        mb_strlen($data['subject_code'], 'UTF-8') > 6) {
-        flash('fail', 'Перевірте формат поля «Предмет».', 'subject_code');
+    if ($data['ID_subject'] === '' ||
+        filter_var($data['ID_subject'], FILTER_VALIDATE_INT, ['options' => ['min_range' => 1, 'max_range' => 2147483647]]) === false) {
+        flash('fail', 'Перевірте формат поля «Предмет».', 'ID_subject');
         $hasErrors = true;
     } else {
         $query = db()->prepare('SELECT 1 FROM `SUBJECT` WHERE ID_subject = ?');
-        $query->execute([$data['subject_code']]);
+        $query->execute([$data['ID_subject']]);
         if (!$query->fetchColumn()) {
-            flash('fail', 'Виберіть наявний запис для поля «Предмет».', 'subject_code');
+            flash('fail', 'Виберіть наявний запис для поля «Предмет».', 'ID_subject');
             $hasErrors = true;
         }
     }
@@ -260,8 +269,8 @@ function valid(array &$record, ?int $id = null): ?array
     if ($hasErrors) return null;
 
     $sql = 'SELECT 1 FROM `SCHEDULE`
-            WHERE name_group = :name_group
-              AND subject_code = :subject_code
+            WHERE ID_group = :ID_group
+              AND ID_subject = :ID_subject
               AND ID_teacher = :ID_teacher
               AND lesson_date = :lesson_date
               AND lesson_time = :lesson_time
@@ -269,8 +278,8 @@ function valid(array &$record, ?int $id = null): ?array
               AND status = :status';
 
     $parameters = [
-        'name_group' => $data['name_group'],
-        'subject_code' => $data['subject_code'],
+        'ID_group' => $data['ID_group'],
+        'ID_subject' => $data['ID_subject'],
         'ID_teacher' => $data['ID_teacher'],
         'lesson_date' => $data['lesson_date'],
         'lesson_time' => $data['lesson_time'],

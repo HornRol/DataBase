@@ -13,9 +13,9 @@ if (!empty($creating) && $method === 'POST') {
 
     try {
         $sql = 'INSERT INTO SUBJECT
-            (ID_subject, name, total_hours, assessment_type, course_year, semester, description)
+            (name, total_hours, assessment_type, course_year, semester, description)
             VALUES
-            (:ID_subject, :name, :total_hours, :assessment_type, :course_year, :semester, :description)';
+            (:name, :total_hours, :assessment_type, :course_year, :semester, :description)';
 
         $result = db()->prepare($sql);
 
@@ -31,7 +31,7 @@ if (!empty($creating) && $method === 'POST') {
     } catch (PDOException $e) {
         error_log($e->getMessage());
         if ((int)($e->errorInfo[1] ?? 0) === 1062) {
-            flash('fail', 'Такий код предмета вже існує.', 'ID_subject');
+            flash('fail', 'Предмет із такою назвою вже існує.', 'name');
         } else {
             flash('fail', 'Не вдалося створити запис.');
         }

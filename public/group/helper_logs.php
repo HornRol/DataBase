@@ -33,7 +33,7 @@ function delete_groups(array $ids): int {
                 SELECT ID_attendance FROM ATTENDANCE
                 WHERE ID_student IN (
                     SELECT ID_student FROM STUDENT
-                    WHERE group_name IN ($marks)
+                    WHERE ID_group IN ($marks)
                 )
             )
         ");
@@ -43,15 +43,15 @@ function delete_groups(array $ids): int {
             DELETE FROM `ATTENDANCE`
             WHERE ID_student IN (
                 SELECT ID_student FROM STUDENT
-                WHERE group_name IN ($marks)
+                WHERE ID_group IN ($marks)
             )
         ");
         $query->execute($ids);
 
-        $query = $pdo->prepare("DELETE FROM `STUDENT` WHERE group_name IN ($marks)");
+        $query = $pdo->prepare("DELETE FROM `STUDENT` WHERE ID_group IN ($marks)");
         $query->execute($ids);
 
-        $query = $pdo->prepare("DELETE FROM `GROUP` WHERE group_name IN ($marks)");
+        $query = $pdo->prepare("DELETE FROM `GROUP` WHERE ID_group IN ($marks)");
         $query->execute($ids);
         $deleted = $query->rowCount();
         if ($deleted !== count($ids)) {
@@ -75,10 +75,12 @@ function selected_group_id(array $ids): ?array {
     $id_arr = [];
 
     foreach($ids as $id){
-        if (!is_string($id) || $id === '' || mb_strlen($id) > 10) {
+        $id_a = filter_var($id, FILTER_VALIDATE_INT, ['options' => ['min_range' => 1, 'max_range' => 2147483647]]); 
+        if($id_a === false){
+            flash('fail', 'Виберіть коректний ID.');
             return null;
         }
-        $id_arr[] = $id;
+        $id_arr[] = $id_a;
     }
     
     return $id_arr;
@@ -116,6 +118,13 @@ function unique(string $variable, string $selected = '', bool $filter = false): 
     return $v;
 }
 
+function chang_fild(array $arr): array {
+    foreach ($arr as $i => $row) {
+        $arr[$i]['specialty_name'] = $row['specialty_name'] ?? 'Невідомо';
+    }
+    return $arr;
+}
+
 function next_page_url(int $page, array $parameters): string {
     $parameters['page'] = $page + 1;
     return '?' . http_build_query($parameters);
@@ -126,7 +135,7 @@ function prev_page_url(int $page, array $parameters): string {
     return '?' . http_build_query($parameters);
 }
 
-function valid(array &$record, ?string $id = null): ?array
+function valid(array &$record, ?int $id = null): ?array
 {
     $hasErrors = false;
     $data = [];
@@ -157,14 +166,14 @@ function valid(array &$record, ?string $id = null): ?array
     }
 
     if ($data['ID_specialty'] === '' ||
-        mb_strlen($data['ID_specialty'], 'UTF-8') > 3) {
-        flash('fail', 'Перевірте формат поля «Код спеціальності».', 'ID_specialty');
+        filter_var($data['ID_specialty'], FILTER_VALIDATE_INT, ['options' => ['min_range' => 1, 'max_range' => 2147483647]]) === false) {
+        flash('fail', 'Перевірте формат поля «Спеціальність».', 'ID_specialty');
         $hasErrors = true;
     } else {
         $query = db()->prepare('SELECT 1 FROM `SPECIALTY` WHERE ID_specialty = ?');
         $query->execute([$data['ID_specialty']]);
         if (!$query->fetchColumn()) {
-            flash('fail', 'Виберіть наявний запис для поля «Код спеціальності».', 'ID_specialty');
+            flash('fail', 'Виберіть наявний запис для поля «Спеціальність».', 'ID_specialty');
             $hasErrors = true;
         }
     }
@@ -195,7 +204,7 @@ function valid(array &$record, ?string $id = null): ?array
     ];
 
     if ($id !== null) {
-        $sql .= ' AND group_name <> :id';
+        $sql .= ' AND ID_group <> :id';
         $parameters['id'] = $id;
     }
 

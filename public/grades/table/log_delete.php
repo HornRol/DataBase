@@ -23,14 +23,15 @@ if ($method === 'GET' && $action === 'confirm_delete') {
         $marks = grades_marks($ids);
         $query = db()->prepare(
             "SELECT g.*, CONCAT_WS(' ', st.last_name, st.first_name, st.patronymic) AS student_name,
-                   st.group_name, a.is_present, sub.name AS subject_name, s.lesson_type,
+                   gr.group_name, a.is_present, sub.name AS subject_name, s.lesson_type,
                    CONCAT_WS(' ', t.last_name, t.first_name, t.patronymic) AS teacher_name,
                    s.lesson_date, s.lesson_time
             FROM GRADES g
             LEFT JOIN ATTENDANCE a ON a.ID_attendance = g.ID_attendance
             LEFT JOIN STUDENT st ON st.ID_student = a.ID_student
             LEFT JOIN SCHEDULE s ON s.ID_schedule = a.ID_schedule
-            LEFT JOIN SUBJECT sub ON sub.ID_subject = s.subject_code
+            LEFT JOIN SUBJECT sub ON sub.ID_subject = s.ID_subject
+    LEFT JOIN `GROUP` gr ON gr.ID_group = st.ID_group
             LEFT JOIN TEACHER t ON t.ID_teacher = s.ID_teacher
             WHERE g.ID_grade IN ($marks) ORDER BY g.ID_grade"
         );

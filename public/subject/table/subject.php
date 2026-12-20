@@ -26,7 +26,7 @@ require_once __DIR__ . '/log_subject.php';
         <h2 id="confirm">Видалити вибрані записи (<?= count($selected) ?>)?</h2>
 
         <ul><?php foreach ($selected as $row): ?>
-            <li><?= h((string)$row['ID_subject']) ?> · <?= h((string)$row['name']) ?> · <?= h((string)$row['total_hours']) ?> · <?= h((string)$row['assessment_type']) ?></li>
+            <li><?= h((string)$row['name']) ?> · <?= h((string)$row['total_hours']) ?> · <?= h((string)$row['assessment_type']) ?></li>
         <?php endforeach; ?></ul>
 
         <p>Цю дію неможливо скасувати. Також видаляються заняття предмета, відвідування й оцінки.</p>
@@ -47,7 +47,7 @@ require_once __DIR__ . '/log_subject.php';
     <table>
     <tr>
         <th>Вибір</th>
-        <th>Код предмета</th>
+        <th>№</th>
         <th>Назва</th>
         <th>Загальна кількість годин</th>
         <th>Форма контролю</th>
@@ -69,7 +69,8 @@ require_once __DIR__ . '/log_subject.php';
             <tr>
                 <td><input type="checkbox" id="row-<?= $i ?>" name="selected_id[]" value="<?= h((string)$subject['ID_subject']) ?>"></td>
 
-                <?php foreach (['ID_subject', 'name', 'total_hours', 'assessment_type', 'course_year', 'semester', 'description'] as $field): ?>
+                <td><label for="row-<?= $i ?>" title="ID: <?= h((string)$subject['ID_subject']) ?>"><?= ($page - 1) * $subject_list + $i + 1 ?></label></td>
+                <?php foreach (['name', 'total_hours', 'assessment_type', 'course_year', 'semester', 'description'] as $field): ?>
                     <td><label for="row-<?= $i ?>"><?= h((string)($subject[$field] ?? '')) ?></label></td>
                 <?php endforeach; ?>
             </tr>

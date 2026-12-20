@@ -72,8 +72,8 @@ if ($method === 'POST' && $editing) {
 
     try {
         $sql = 'UPDATE SCHEDULE SET
-            name_group = :name_group,
-            subject_code = :subject_code,
+            ID_group = :ID_group,
+            ID_subject = :ID_subject,
             ID_teacher = :ID_teacher,
             lesson_date = :lesson_date,
             lesson_time = :lesson_time,

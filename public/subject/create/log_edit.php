@@ -61,14 +61,12 @@ if ($method === 'POST' && $editing) {
 
     $data = valid($record, $id);
 
-    $record['ID_subject'] = $id;
 
     if ($data === null) {
         $messages = take_flash() ?? [];
         return;
     }
 
-    unset($data['ID_subject']);
     $data['id'] = $id;
 
     try {
@@ -115,7 +113,7 @@ if ($method === 'POST' && $editing) {
     } catch (PDOException $e) {
         error_log($e->getMessage());
         if ((int)($e->errorInfo[1] ?? 0) === 1062) {
-            flash('fail', 'Такий код предмета вже існує.', 'ID_subject');
+            flash('fail', 'Предмет із такою назвою вже існує.', 'name');
         } else {
             flash('fail', 'Не вдалося оновити запис.');
         }

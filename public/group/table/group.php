@@ -47,6 +47,7 @@ require_once __DIR__ . '/log_group.php';
     <table>
     <tr>
         <th>Вибір</th>
+        <th>№</th>
         <th>Назва групи</th>
         <th>Спеціальність</th>
         <th>Рік вступу</th>
@@ -57,7 +58,7 @@ require_once __DIR__ . '/log_group.php';
     <?php if (empty($groups)): ?>
 
         <tr>
-            <td colspan="6">Записів не знайдено</td>
+            <td colspan="7">Записів не знайдено</td>
         </tr>
 
     <?php else: ?>
@@ -65,12 +66,13 @@ require_once __DIR__ . '/log_group.php';
         <?php foreach ($groups as $i => $group): ?>
 
             <tr>
-                <td><input type="checkbox" id="row-<?= $i ?>" name="selected_id[]" value="<?= h((string)$group['group_name']) ?>"></td>
+                <td><input type="checkbox" id="row-<?= $i ?>" name="selected_id[]" value="<?= h((string)$group['ID_group']) ?>"></td>
 
+                <td><label for="row-<?= $i ?>" title="ID: <?= h((string)$group['ID_group']) ?>"><?= ($page - 1) * $group_list + $i + 1 ?></label></td>
                 <?php foreach (['group_name', 'specialty_name', 'enrollment_year', 'comment'] as $field): ?>
                     <td><label for="row-<?= $i ?>"><?= h((string)($group[$field] ?? '')) ?></label></td>
                 <?php endforeach; ?>
-                <td><a href="/schedule/table/schedule.php?type=filter&amp;name_group=<?= rawurlencode($group['group_name']) ?>">Розклад групи</a></td>
+                <td><a href="/schedule/table/schedule.php?type=filter&amp;ID_group=<?= rawurlencode((string)$group['ID_group']) ?>">Розклад групи</a></td>
             </tr>
 
         <?php endforeach; ?>

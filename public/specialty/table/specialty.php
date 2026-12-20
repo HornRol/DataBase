@@ -26,7 +26,7 @@ require_once __DIR__ . '/log_specialty.php';
         <h2 id="confirm">Видалити вибрані записи (<?= count($selected) ?>)?</h2>
 
         <ul><?php foreach ($selected as $row): ?>
-            <li><?= h((string)$row['ID_specialty']) ?> · <?= h((string)$row['name']) ?> · <?= h((string)$row['description']) ?></li>
+            <li><?= h((string)$row['name']) ?> · <?= h((string)$row['description']) ?></li>
         <?php endforeach; ?></ul>
 
         <p>Цю дію неможливо скасувати. Також видаляються зв’язки з департаментами, групи, студенти, їхні відвідування й оцінки.</p>
@@ -47,6 +47,7 @@ require_once __DIR__ . '/log_specialty.php';
     <table>
     <tr>
         <th>Вибір</th>
+        <th>№</th>
         <th>Код спеціальності</th>
         <th>Назва</th>
         <th>Опис</th>
@@ -55,7 +56,7 @@ require_once __DIR__ . '/log_specialty.php';
     <?php if (empty($specialties)): ?>
 
         <tr>
-            <td colspan="4">Записів не знайдено</td>
+            <td colspan="5">Записів не знайдено</td>
         </tr>
 
     <?php else: ?>
@@ -65,7 +66,8 @@ require_once __DIR__ . '/log_specialty.php';
             <tr>
                 <td><input type="checkbox" id="row-<?= $i ?>" name="selected_id[]" value="<?= h((string)$specialty['ID_specialty']) ?>"></td>
 
-                <?php foreach (['ID_specialty', 'name', 'description'] as $field): ?>
+                <td><label for="row-<?= $i ?>" title="ID: <?= h((string)$specialty['ID_specialty']) ?>"><?= ($page - 1) * $specialty_list + $i + 1 ?></label></td>
+                <?php foreach (['specialty_code', 'name', 'description'] as $field): ?>
                     <td><label for="row-<?= $i ?>"><?= h((string)($specialty[$field] ?? '')) ?></label></td>
                 <?php endforeach; ?>
             </tr>

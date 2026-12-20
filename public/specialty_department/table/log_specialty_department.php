@@ -80,7 +80,7 @@ $query = db()->prepare(
     LEFT JOIN SPECIALTY sp ON sp.ID_specialty = sd.ID_specialty
     LEFT JOIN DEPARTMENT d ON d.ID_department = sd.ID_department
     $where
-    ORDER BY sd.ID_specialty, sd.ID_department
+    ORDER BY sd.ID_specialty_department
     LIMIT :limit OFFSET :offset"
 );
 
@@ -99,3 +99,4 @@ $query->bindValue(':offset',($page - 1) * $specialty_department_list,PDO::PARAM_
 $query->execute();
 
 $specialty_departments = $query->fetchAll(PDO::FETCH_ASSOC);
+$specialty_departments = chang_fild($specialty_departments);

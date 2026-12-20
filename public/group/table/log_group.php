@@ -85,7 +85,7 @@ $query = db()->prepare(
     FROM `GROUP` g
     LEFT JOIN SPECIALTY sp ON sp.ID_specialty = g.ID_specialty
     $where
-    ORDER BY g.group_name
+    ORDER BY g.ID_group
     LIMIT :limit OFFSET :offset"
 );
 
@@ -104,3 +104,4 @@ $query->bindValue(':offset',($page - 1) * $group_list,PDO::PARAM_INT);
 $query->execute();
 
 $groups = $query->fetchAll(PDO::FETCH_ASSOC);
+$groups = chang_fild($groups);

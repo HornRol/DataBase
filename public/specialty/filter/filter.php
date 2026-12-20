@@ -21,6 +21,9 @@ require_once __DIR__ . '/../table/log_specialty.php';
             <?= unique('ID_specialty', $id_specialty) ?>
         </select>
     </label>
+    <label>Код спеціальності
+        <input name="specialty_code" type="text" value="<?= h($specialty_code) ?>" maxlength="3">
+    </label>
     <label>Назва
         <input name="name" type="text" value="<?= h($name) ?>" maxlength="200">
     </label>

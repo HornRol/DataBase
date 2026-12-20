@@ -14,10 +14,10 @@ if (!empty($creating) && $method === 'POST') {
     try {
         $sql = 'INSERT INTO STUDENT
             (last_name, first_name, patronymic, birth_date,
-             phone, email, status, group_name, description)
+             phone, email, status, ID_group, description)
             VALUES
             (:last_name, :first_name, :patronymic, :birth_date,
-             :phone, :email, :status, :group_name, :description)';
+             :phone, :email, :status, :ID_group, :description)';
 
         $result = db()->prepare($sql);
 

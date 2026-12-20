@@ -15,7 +15,6 @@ $conditions = [];
 $type = (string)($_GET['type'] ?? 'start');
 
 $messages = take_flash() ?? [];
-$id_student = (int)($_GET['id_student'] ?? $_GET['ID_student'] ?? 0);
 $first_name = trim((string)($_GET['first_name'] ?? ''));
 $last_name = trim((string)($_GET['last_name'] ?? ''));
 $patronymic = trim((string)($_GET['patronymic'] ?? ''));
@@ -23,13 +22,8 @@ $birth_date = trim((string)($_GET['birth_date'] ?? ''));
 $phone = trim((string)($_GET['phone'] ?? ''));
 $email = trim((string)($_GET['email'] ?? ''));
 $status = trim((string)($_GET['status'] ?? ''));
-$group_name = trim((string)($_GET['group_name'] ?? ''));
+$ID_group = trim((string)($_GET['ID_group'] ?? ''));
 $description = trim((string)($_GET['description'] ?? ''));
-
-if ($id_student > 0) {
-    $conditions[] = 'ID_student = :id_student';
-    $parameters['id_student'] = $id_student;
-}
 
 if ($first_name !== '') {
     $conditions[] = 'first_name LIKE :first_name';
@@ -66,9 +60,9 @@ if ($status !== '') {
     $parameters['status'] = $status;
 }
 
-if ($group_name !== '') {
-    $conditions[] = 'group_name = :group_name';
-    $parameters['group_name'] = $group_name;
+if ($ID_group !== '') {
+    $conditions[] = 'st.ID_group = :ID_group';
+    $parameters['ID_group'] = $ID_group;
 }
 
 if ($description !== '') {
@@ -98,7 +92,7 @@ if ($type === 'filter' && empty($where)) {
     return;
 }
 
-$query = db()->prepare("SELECT COUNT(*) FROM STUDENT $where");
+$query = db()->prepare("SELECT COUNT(*) FROM STUDENT st $where");
 
 $query->execute($parameters);
 
@@ -117,9 +111,11 @@ $allpages = max(1, (int)ceil($count / $student_list));
 $page = min($page, $allpages);
 
 $query = db()->prepare(
-    "SELECT * FROM STUDENT
+    "SELECT st.*, gr.group_name
+    FROM STUDENT st
+    JOIN `GROUP` gr ON gr.ID_group = st.ID_group
     $where
-    ORDER BY ID_student
+    ORDER BY st.ID_student
     LIMIT :limit OFFSET :offset"
 );
 

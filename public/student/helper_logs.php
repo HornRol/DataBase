@@ -76,16 +76,16 @@ function selected_student_id(array $ids): ?array {
 
 function unique(string $variable, string $selected = '', bool $filter = false): string {
 
-    if ($variable === 'group_name') {
+    if ($variable === 'ID_group') {
         if ($filter) {
             $q = db()->prepare(
-                "SELECT group_name, group_name FROM `GROUP`
-                 WHERE group_name IN (SELECT DISTINCT group_name FROM STUDENT)
+                "SELECT ID_group, group_name FROM `GROUP`
+                 WHERE ID_group IN (SELECT DISTINCT ID_group FROM STUDENT)
                  ORDER BY group_name"
             );
         } else {
             $q = db()->prepare(
-                "SELECT group_name, group_name FROM `GROUP`
+                "SELECT ID_group, group_name FROM `GROUP`
                  ORDER BY group_name"
             );
         }
@@ -133,7 +133,7 @@ function valid(array &$record, ?int $id = null): ?array {
 
     foreach (['first_name', 'last_name', 'patronymic',
               'birth_date', 'phone', 'email', 'status',
-              'group_name', 'description'] as $field) {
+              'ID_group', 'description'] as $field) {
 
         $value = $_POST[$field] ?? '';
 
@@ -181,18 +181,18 @@ function valid(array &$record, ?int $id = null): ?array {
         flash('fail', 'Вкажіть коректний статус студента.', 'status');
     }
 
-    if (empty($data['group_name']) ||
-        mb_strlen($data['group_name'], 'UTF-8') > 10) {
+    if (empty($data['ID_group']) ||
+        filter_var($data['ID_group'], FILTER_VALIDATE_INT, ['options' => ['min_range' => 1, 'max_range' => 2147483647]]) === false) {
 
         $hasErrors = true;
-        flash('fail', 'Вкажіть коректну групу студента.', 'group_name');
-    }
-
-    $query = db()->prepare('SELECT 1 FROM `GROUP` WHERE group_name = ?');
-    $query->execute([$data['group_name']]);
-    if (!$query->fetchColumn()) {
-        flash('fail', 'Виберіть наявну групу.', 'group_name');
-        $hasErrors = true;
+        flash('fail', 'Вкажіть коректну групу студента.', 'ID_group');
+    } else {
+        $query = db()->prepare('SELECT 1 FROM `GROUP` WHERE ID_group = ?');
+        $query->execute([$data['ID_group']]);
+        if (!$query->fetchColumn()) {
+            flash('fail', 'Виберіть наявну групу.', 'ID_group');
+            $hasErrors = true;
+        }
     }
 
     if ($data['phone'] !== '' &&
@@ -251,13 +251,13 @@ function valid(array &$record, ?int $id = null): ?array {
                 WHERE last_name = :last_name
                   AND first_name = :first_name
                   AND status = :status
-                  AND group_name = :group_name';
+                  AND ID_group = :ID_group';
 
         $parameters = [
             'last_name' => $data['last_name'],
             'first_name' => $data['first_name'],
             'status' => $data['status'],
-            'group_name' => $data['group_name']
+            'ID_group' => $data['ID_group']
         ];
 
         if ($id !== null) {

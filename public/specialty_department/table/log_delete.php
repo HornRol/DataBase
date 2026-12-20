@@ -20,22 +20,20 @@ if ($method === 'GET' && $action === 'confirm_delete') {
 
     $ids = array_values(array_unique($ids));
     try {
-        $selected = [];
+        $marks = implode(',', array_fill(0, count($ids), '?'));
         $query = db()->prepare(
             "SELECT sd.*, sp.name AS specialty_name, d.name AS department_name
             FROM SPECIALTY_DEPARTMENT sd
             LEFT JOIN SPECIALTY sp ON sp.ID_specialty = sd.ID_specialty
             LEFT JOIN DEPARTMENT d ON d.ID_department = sd.ID_department
-            WHERE sd.ID_department = ? AND sd.ID_specialty = ?"
+            WHERE sd.ID_specialty_department IN ($marks) ORDER BY sd.ID_specialty_department"
         );
-        foreach ($ids as $id) {
-            $query->execute(explode(':', $id, 2));
-            $row = $query->fetch(PDO::FETCH_ASSOC);
-            if ($row) $selected[] = $row;
-        }
+        $query->execute($ids);
+        $selected = $query->fetchAll(PDO::FETCH_ASSOC);
         if (count($selected) !== count($ids)) {
             throw new RuntimeException('Список змінився.');
         }
+        $selected = chang_fild($selected);
     } catch (Throwable $e) {
         error_log($e->getMessage());
         flash('fail', 'Не вдалося перевірити вибрані записи.');

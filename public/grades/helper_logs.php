@@ -64,14 +64,14 @@ function selected_grades_id(array $ids): ?array {
 
 function unique(string $variable, string $selected = '', bool $filter = false,
                 string $group = '', string $student = ''): string {
-    if ($variable === 'group_name') {
-        $q = db()->prepare('SELECT group_name, group_name FROM `GROUP` ORDER BY group_name');
+    if ($variable === 'ID_group') {
+        $q = db()->prepare('SELECT ID_group, group_name FROM `GROUP` ORDER BY group_name');
         $q->execute();
     } elseif ($variable === 'ID_student') {
         if ($group === '') return '';
         $q = db()->prepare(
             "SELECT ID_student, CONCAT_WS(' ', last_name, first_name, patronymic)
-             FROM STUDENT WHERE group_name = ?
+             FROM STUDENT WHERE ID_group = ?
              ORDER BY last_name, first_name, ID_student"
         );
         $q->execute([$group]);
@@ -84,13 +84,13 @@ function unique(string $variable, string $selected = '', bool $filter = false,
                 FROM ATTENDANCE a
                 JOIN STUDENT st ON st.ID_student = a.ID_student
                 JOIN SCHEDULE s ON s.ID_schedule = a.ID_schedule
-                JOIN SUBJECT sub ON sub.ID_subject = s.subject_code
+                JOIN SUBJECT sub ON sub.ID_subject = s.ID_subject
                 JOIN TEACHER t ON t.ID_teacher = s.ID_teacher
-                WHERE st.group_name = ? AND st.ID_student = ?";
+                WHERE st.ID_group = ? AND st.ID_student = ?";
         if ($filter) {
             $sql .= ' AND a.ID_attendance IN (SELECT ID_attendance FROM GRADES)';
         } else {
-            $sql .= ' AND s.name_group = st.group_name';
+            $sql .= ' AND s.ID_group = st.ID_group';
         }
         $sql .= ' ORDER BY s.lesson_date, s.lesson_time, a.ID_attendance';
         $q = db()->prepare($sql);
@@ -142,7 +142,7 @@ function valid(array &$record, ?int $id = null): ?array
 {
     $hasErrors = false;
     $data = [];
-    foreach (['group_name', 'ID_student', 'ID_attendance', 'score', 'grade_type', 'updated_at', 'description'] as $field) {
+    foreach (['ID_group', 'ID_student', 'ID_attendance', 'score', 'grade_type', 'updated_at', 'description'] as $field) {
 
         $value = $_POST[$field] ?? '';
 
@@ -162,15 +162,15 @@ function valid(array &$record, ?int $id = null): ?array
         return null;
     }
 
-    if ($data['group_name'] === '') {
-        flash('fail', 'Виберіть групу.', 'group_name');
+    if (filter_var($data['ID_group'], FILTER_VALIDATE_INT, ['options' => ['min_range' => 1, 'max_range' => 2147483647]]) === false) {
+        flash('fail', 'Виберіть групу.', 'ID_group');
         $hasErrors = true;
     } elseif (!preg_match('/^[1-9][0-9]{0,9}$/D', $data['ID_student'])) {
         flash('fail', 'Виберіть студента цієї групи.', 'ID_student');
         $hasErrors = true;
     } else {
-        $query = db()->prepare('SELECT 1 FROM STUDENT WHERE group_name = ? AND ID_student = ?');
-        $query->execute([$data['group_name'], $data['ID_student']]);
+        $query = db()->prepare('SELECT 1 FROM STUDENT WHERE ID_group = ? AND ID_student = ?');
+        $query->execute([$data['ID_group'], $data['ID_student']]);
         if (!$query->fetchColumn()) {
             flash('fail', 'Студент не належить до цієї групи.', 'ID_student');
             $hasErrors = true;
@@ -181,16 +181,16 @@ function valid(array &$record, ?int $id = null): ?array
             $query = db()->prepare(
                 'SELECT 1 FROM ATTENDANCE a
                  JOIN SCHEDULE s ON s.ID_schedule = a.ID_schedule
-                 WHERE a.ID_attendance = ? AND a.ID_student = ? AND s.name_group = ?'
+                 WHERE a.ID_attendance = ? AND a.ID_student = ? AND s.ID_group = ?'
             );
-            $query->execute([$data['ID_attendance'], $data['ID_student'], $data['group_name']]);
+            $query->execute([$data['ID_attendance'], $data['ID_student'], $data['ID_group']]);
             if (!$query->fetchColumn()) {
                 flash('fail', 'Заняття не відповідає групі або студенту.', 'ID_attendance');
                 $hasErrors = true;
             }
         }
     }
-    unset($data['group_name'], $data['ID_student']);
+    unset($data['ID_group'], $data['ID_student']);
 
     $data['score'] = str_replace(',', '.', $data['score']);
 

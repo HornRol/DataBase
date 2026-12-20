@@ -19,15 +19,13 @@ if ($method === 'GET' && $editing) {
     }
 
     $id = $ids[0];
-    [$department, $specialty] = explode(':', $id, 2);
-    $key = ['old_department' => $department, 'old_specialty' => $specialty];
 
     try {
         $query = db()->prepare(
-            'SELECT * FROM SPECIALTY_DEPARTMENT WHERE ID_department = :old_department AND ID_specialty = :old_specialty'
+            'SELECT * FROM SPECIALTY_DEPARTMENT WHERE ID_specialty_department = :id'
         );
 
-        $query->execute($key);
+        $query->execute(['id' => $id]);
 
         $record = $query->fetch(PDO::FETCH_ASSOC);
 
@@ -51,7 +49,7 @@ if ($method === 'GET' && $editing) {
 if ($method === 'POST' && $editing) {
     csrf_token_check();
 
-    $raw = $_POST['id_pair'] ?? [];
+    $raw = $_POST['id_specialty_department'] ?? [];
     $ids = is_array($raw) ? selected_specialty_department_id($raw) : null;
 
     if ($ids === null || count($ids) !== 1) {
@@ -60,24 +58,22 @@ if ($method === 'POST' && $editing) {
     }
 
     $id = $ids[0];
-    [$department, $specialty] = explode(':', $id, 2);
-    $key = ['old_department' => $department, 'old_specialty' => $specialty];
 
-    $data = valid($record, $key);
+    $data = valid($record, $id);
 
     if ($data === null) {
         $messages = take_flash() ?? [];
         return;
     }
 
-    $data = $data + $key;
+    $data['id'] = $id;
 
     try {
         $sql = 'UPDATE SPECIALTY_DEPARTMENT SET
             ID_specialty = :ID_specialty,
             ID_department = :ID_department,
             description = :description
-            WHERE ID_department = :old_department AND ID_specialty = :old_specialty';
+            WHERE ID_specialty_department = :id';
 
         $result = db()->prepare($sql);
 
@@ -88,11 +84,11 @@ if ($method === 'POST' && $editing) {
         if ($result->rowCount() === 0) {
 
             $query = db()->prepare(
-                'SELECT ID_specialty FROM SPECIALTY_DEPARTMENT
-                 WHERE ID_department = :old_department AND ID_specialty = :old_specialty'
+                'SELECT ID_specialty_department FROM SPECIALTY_DEPARTMENT
+                 WHERE ID_specialty_department = :id'
             );
 
-            $query->execute($key);
+            $query->execute(['id' => $id]);
 
             if (!$query->fetch(PDO::FETCH_ASSOC)) {
                 http_response_code(404);

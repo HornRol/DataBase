@@ -15,19 +15,16 @@ require_once __DIR__ . '/../table/log_schedule.php';
 <h1>Розклад · Фільтрація</h1>
 <form method="GET" action="../table/schedule.php">
     <input type="hidden" name="type" value="filter">
-    <label>ID
-        <input name="id_schedule" type="number" value="<?= h($id_schedule) ?>">
-    </label>
     <label>Група
-        <select name="name_group">
+        <select name="ID_group">
             <option value="">Усі</option>
-            <?= unique('name_group', $name_group, true) ?>
+            <?= unique('ID_group', $ID_group, true) ?>
         </select>
     </label>
     <label>Предмет
-        <select name="subject_code">
+        <select name="ID_subject">
             <option value="">Усі</option>
-            <?= unique('subject_code', $subject_code, true) ?>
+            <?= unique('ID_subject', $ID_subject, true) ?>
         </select>
     </label>
     <label>Викладач

@@ -74,16 +74,18 @@ function unique(string $variable, string $selected = '', bool $filter = false): 
         if ($filter) {
             $q = db()->prepare(
                 "SELECT ID_student,
-                        CONCAT_WS(' · ', CONCAT_WS(' ', last_name, first_name, patronymic), group_name)
-                 FROM STUDENT
+                        CONCAT_WS(' · ', CONCAT_WS(' ', last_name, first_name, patronymic), gr.group_name)
+                 FROM STUDENT st
+                 JOIN `GROUP` gr ON gr.ID_group = st.ID_group
                  WHERE ID_student IN (SELECT DISTINCT ID_student FROM ATTENDANCE)
                  ORDER BY last_name, first_name, patronymic"
             );
         } else {
             $q = db()->prepare(
                 "SELECT ID_student,
-                        CONCAT_WS(' · ', CONCAT_WS(' ', last_name, first_name, patronymic), group_name)
-                 FROM STUDENT
+                        CONCAT_WS(' · ', CONCAT_WS(' ', last_name, first_name, patronymic), gr.group_name)
+                 FROM STUDENT st
+                 JOIN `GROUP` gr ON gr.ID_group = st.ID_group
                  ORDER BY last_name, first_name, patronymic"
             );
         }
@@ -91,11 +93,12 @@ function unique(string $variable, string $selected = '', bool $filter = false): 
         if ($filter) {
             $q = db()->prepare(
                 "SELECT s.ID_schedule,
-                        CONCAT_WS(' · ', sub.name, COALESCE(s.name_group, 'Без групи'),
+                        CONCAT_WS(' · ', sub.name, COALESCE(gr.group_name, 'Без групи'),
                                   s.lesson_date, s.lesson_time, s.lesson_type,
                                   CONCAT_WS(' ', t.last_name, t.first_name, t.patronymic))
                  FROM SCHEDULE s
-                 JOIN SUBJECT sub ON sub.ID_subject = s.subject_code
+                 JOIN SUBJECT sub ON sub.ID_subject = s.ID_subject
+                 LEFT JOIN `GROUP` gr ON gr.ID_group = s.ID_group
                  JOIN TEACHER t ON t.ID_teacher = s.ID_teacher
                  WHERE s.ID_schedule IN (SELECT DISTINCT ID_schedule FROM ATTENDANCE)
                  ORDER BY s.lesson_date, s.lesson_time, sub.name, s.ID_schedule"
@@ -103,11 +106,12 @@ function unique(string $variable, string $selected = '', bool $filter = false): 
         } else {
             $q = db()->prepare(
                 "SELECT s.ID_schedule,
-                        CONCAT_WS(' · ', sub.name, COALESCE(s.name_group, 'Без групи'),
+                        CONCAT_WS(' · ', sub.name, COALESCE(gr.group_name, 'Без групи'),
                                   s.lesson_date, s.lesson_time, s.lesson_type,
                                   CONCAT_WS(' ', t.last_name, t.first_name, t.patronymic))
                  FROM SCHEDULE s
-                 JOIN SUBJECT sub ON sub.ID_subject = s.subject_code
+                 JOIN SUBJECT sub ON sub.ID_subject = s.ID_subject
+                 LEFT JOIN `GROUP` gr ON gr.ID_group = s.ID_group
                  JOIN TEACHER t ON t.ID_teacher = s.ID_teacher
                  ORDER BY s.lesson_date, s.lesson_time, sub.name, s.ID_schedule"
             );

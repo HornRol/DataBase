@@ -19,12 +19,10 @@ function delete_specialty_departments(array $ids): int {
     $pdo->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
     $pdo->beginTransaction();
     try {
-        $query = $pdo->prepare('DELETE FROM `SPECIALTY_DEPARTMENT` WHERE ID_department = ? AND ID_specialty = ?');
-        $deleted = 0;
-        foreach ($ids as $pair) {
-            $query->execute(explode(':', $pair, 2));
-            $deleted += $query->rowCount();
-        }
+        $marks = implode(',', array_fill(0, count($ids), '?'));
+        $query = $pdo->prepare("DELETE FROM `SPECIALTY_DEPARTMENT` WHERE ID_specialty_department IN ($marks)");
+        $query->execute($ids);
+        $deleted = $query->rowCount();
         if ($deleted !== count($ids)) {
             throw new RuntimeException('Список записів змінився.');
         }
@@ -46,10 +44,12 @@ function selected_specialty_department_id(array $ids): ?array {
     $id_arr = [];
 
     foreach($ids as $id){
-        if (!is_string($id) || !preg_match('/^[1-9][0-9]*:.{1,3}$/usD', $id)) {
+        $id_a = filter_var($id, FILTER_VALIDATE_INT, ['options' => ['min_range' => 1, 'max_range' => 2147483647]]); 
+        if($id_a === false){
+            flash('fail', 'Виберіть коректний ID.');
             return null;
         }
-        $id_arr[] = $id;
+        $id_arr[] = $id_a;
     }
     
     return $id_arr;
@@ -100,6 +100,14 @@ function unique(string $variable, string $selected = '', bool $filter = false): 
     return $v;
 }
 
+function chang_fild(array $arr): array {
+    foreach ($arr as $i => $row) {
+        $arr[$i]['specialty_name'] = $row['specialty_name'] ?? 'Невідомо';
+        $arr[$i]['department_name'] = $row['department_name'] ?? 'Невідомо';
+    }
+    return $arr;
+}
+
 function next_page_url(int $page, array $parameters): string {
     $parameters['page'] = $page + 1;
     return '?' . http_build_query($parameters);
@@ -110,7 +118,7 @@ function prev_page_url(int $page, array $parameters): string {
     return '?' . http_build_query($parameters);
 }
 
-function valid(array &$record, ?array $key = null): ?array
+function valid(array &$record, ?int $id = null): ?array
 {
     $hasErrors = false;
     $data = [];
@@ -135,14 +143,14 @@ function valid(array &$record, ?array $key = null): ?array
     }
 
     if ($data['ID_specialty'] === '' ||
-        mb_strlen($data['ID_specialty'], 'UTF-8') > 3) {
-        flash('fail', 'Перевірте формат поля «Код спеціальності».', 'ID_specialty');
+        filter_var($data['ID_specialty'], FILTER_VALIDATE_INT, ['options' => ['min_range' => 1, 'max_range' => 2147483647]]) === false) {
+        flash('fail', 'Перевірте формат поля «Спеціальність».', 'ID_specialty');
         $hasErrors = true;
     } else {
         $query = db()->prepare('SELECT 1 FROM `SPECIALTY` WHERE ID_specialty = ?');
         $query->execute([$data['ID_specialty']]);
         if (!$query->fetchColumn()) {
-            flash('fail', 'Виберіть наявний запис для поля «Код спеціальності».', 'ID_specialty');
+            flash('fail', 'Виберіть наявний запис для поля «Спеціальність».', 'ID_specialty');
             $hasErrors = true;
         }
     }
@@ -177,9 +185,9 @@ function valid(array &$record, ?array $key = null): ?array
         'ID_department' => $data['ID_department']
     ];
 
-    if ($key !== null) {
-        $sql .= ' AND NOT (ID_department = :old_department AND ID_specialty = :old_specialty)';
-        $parameters += $key;
+    if ($id !== null) {
+        $sql .= ' AND ID_specialty_department <> :id';
+        $parameters['id'] = $id;
     }
 
     $query = db()->prepare($sql . ' LIMIT 1');

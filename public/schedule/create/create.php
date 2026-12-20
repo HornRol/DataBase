@@ -25,18 +25,18 @@ require_once __DIR__ . '/log_create.php';
         <input type="hidden" name="id_schedule[]" value="<?= h((string)$id) ?>">
     <?php endif; ?>
     <label>Група
-        <select name="name_group" required>
+        <select name="ID_group" required>
             <option value="">Оберіть значення</option>
-            <?= unique('name_group', $record['name_group'] ?? '') ?>
+            <?= unique('ID_group', $record['ID_group'] ?? '') ?>
         </select>
-        <?php message_out($messages, 'name_group'); ?>
+        <?php message_out($messages, 'ID_group'); ?>
     </label>
     <label>Предмет
-        <select name="subject_code" required>
+        <select name="ID_subject" required>
             <option value="">Оберіть значення</option>
-            <?= unique('subject_code', $record['subject_code'] ?? '') ?>
+            <?= unique('ID_subject', $record['ID_subject'] ?? '') ?>
         </select>
-        <?php message_out($messages, 'subject_code'); ?>
+        <?php message_out($messages, 'ID_subject'); ?>
     </label>
     <label>Викладач
         <select name="ID_teacher" required>
