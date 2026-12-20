@@ -13,7 +13,7 @@ if ($method === 'GET' && $action === 'confirm_delete') {
         : null;
 
     if (!$ids) {
-        flash('fail', 'Виберіть від 1 до 50 записів.');
+        flash('fail', 'Виберіть хоча б одного студента.');
         redirect('student.php');
         exit;
     }

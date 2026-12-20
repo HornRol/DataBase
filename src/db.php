@@ -3,10 +3,10 @@ function db(): PDO
 {
     static $pdo = null;                              
     if ($pdo === null) {
-        $host = getenv('DB_HOST') ?: '127.0.0.1';    
-        $name = getenv('DB_NAME') ?: 'university';
-        $user = getenv('DB_USER') ?: 'denisAdmin';
-        $pass = getenv('DB_PASSWORD') ?: getenv('DB_PASS') ?: 'userpass';
+        $host = getenv('DB_HOST');    
+        $name = getenv('DB_NAME');
+        $user = getenv('DB_USER');
+        $pass = getenv('DB_PASSWORD');
  
         $pdo = new PDO(
             "mysql:host=$host;dbname=$name;charset=utf8mb4",   
