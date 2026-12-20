@@ -46,7 +46,7 @@ function csrf_token_check() : void {
     if(!is_string($token)||!is_string($session_token)||
     empty($token)||empty($session_token)||
     !hash_equals($session_token, $token)){
-        http_response_code(419);
+        header('HTTP/1.1 419 Page Expired');
         exit('419 Page Expired');
     }
 }
