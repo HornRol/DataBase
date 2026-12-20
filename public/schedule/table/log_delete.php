@@ -13,7 +13,7 @@ if ($method === 'GET' && $action === 'confirm_delete') {
         : null;
 
     if (!$ids) {
-        flash('fail', 'Виберіть хоча б один запис з розкладу.');
+        flash('fail', 'Виберіть від 1 до 50 записів.');
         redirect('schedule.php');
         exit;
     }
@@ -21,7 +21,16 @@ if ($method === 'GET' && $action === 'confirm_delete') {
     $ids = array_values(array_unique($ids));
     try {
         $marks = schedule_marks($ids);
-        $query = db()->prepare("SELECT * FROM SCHEDULE WHERE ID_schedule IN ($marks) ORDER BY ID_schedule");
+        $query = db()->prepare(
+            "SELECT s.*, sub.name AS subject_name,
+                   CONCAT_WS(' ', t.last_name, t.first_name, t.patronymic) AS teacher_name,
+                   gr.group_name AS group_label
+            FROM SCHEDULE s
+            LEFT JOIN SUBJECT sub ON sub.ID_subject = s.subject_code
+            LEFT JOIN TEACHER t ON t.ID_teacher = s.ID_teacher
+            LEFT JOIN `GROUP` gr ON gr.group_name = s.name_group
+            WHERE s.ID_schedule IN ($marks) ORDER BY s.ID_schedule"
+        );
         $query->execute($ids);
         $selected = $query->fetchAll(PDO::FETCH_ASSOC);
         if (count($selected) !== count($ids)) {

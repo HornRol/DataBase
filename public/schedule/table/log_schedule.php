@@ -28,57 +28,57 @@ $status = trim((string)($_GET['status'] ?? ''));
 $description = trim((string)($_GET['description'] ?? ''));
 
 if ($id_schedule !== '') {
-    $conditions[] = 'ID_schedule = :id_schedule';
+    $conditions[] = 's.ID_schedule = :id_schedule';
     $parameters['id_schedule'] = $id_schedule;
 }
 
 if ($name_group !== '') {
-    $conditions[] = 'name_group = :name_group';
+    $conditions[] = 's.name_group = :name_group';
     $parameters['name_group'] = $name_group;
 }
 
 if ($subject_code !== '') {
-    $conditions[] = 'subject_code = :subject_code';
+    $conditions[] = 's.subject_code = :subject_code';
     $parameters['subject_code'] = $subject_code;
 }
 
 if ($id_teacher !== '') {
-    $conditions[] = 'ID_teacher = :id_teacher';
+    $conditions[] = 's.ID_teacher = :id_teacher';
     $parameters['id_teacher'] = $id_teacher;
 }
 
 if ($lesson_date !== '') {
-    $conditions[] = 'lesson_date = :lesson_date';
+    $conditions[] = 's.lesson_date = :lesson_date';
     $parameters['lesson_date'] = $lesson_date;
 }
 
 if ($lesson_time !== '') {
-    $conditions[] = 'lesson_time = :lesson_time';
+    $conditions[] = 's.lesson_time = :lesson_time';
     $parameters['lesson_time'] = $lesson_time;
 }
 
 if ($lesson_type !== '') {
-    $conditions[] = 'lesson_type LIKE :lesson_type';
+    $conditions[] = 's.lesson_type LIKE :lesson_type';
     $parameters['lesson_type'] = "%$lesson_type%";
 }
 
 if ($classroom !== '') {
-    $conditions[] = 'classroom LIKE :classroom';
+    $conditions[] = 's.classroom LIKE :classroom';
     $parameters['classroom'] = "%$classroom%";
 }
 
 if ($link !== '') {
-    $conditions[] = 'link LIKE :link';
+    $conditions[] = 's.link LIKE :link';
     $parameters['link'] = "%$link%";
 }
 
 if ($status !== '') {
-    $conditions[] = 'status LIKE :status';
+    $conditions[] = 's.status LIKE :status';
     $parameters['status'] = "%$status%";
 }
 
 if ($description !== '') {
-    $conditions[] = 'description LIKE :description';
+    $conditions[] = 's.description LIKE :description';
     $parameters['description'] = "%$description%";
 }
 
@@ -104,7 +104,7 @@ if ($type === 'filter' && empty($where)) {
     return;
 }
 
-$query = db()->prepare("SELECT COUNT(*) FROM SCHEDULE $where");
+$query = db()->prepare("SELECT COUNT(*) FROM SCHEDULE s $where");
 
 $query->execute($parameters);
 
@@ -123,9 +123,15 @@ $allpages = max(1, (int)ceil($count / $schedule_list));
 $page = min($page, $allpages);
 
 $query = db()->prepare(
-    "SELECT * FROM SCHEDULE
+    "SELECT s.*, sub.name AS subject_name,
+           CONCAT_WS(' ', t.last_name, t.first_name, t.patronymic) AS teacher_name,
+           gr.group_name AS group_label
+    FROM SCHEDULE s
+    LEFT JOIN SUBJECT sub ON sub.ID_subject = s.subject_code
+    LEFT JOIN TEACHER t ON t.ID_teacher = s.ID_teacher
+    LEFT JOIN `GROUP` gr ON gr.group_name = s.name_group
     $where
-    ORDER BY lesson_date, lesson_time, ID_schedule
+    ORDER BY s.lesson_date, s.lesson_time, s.ID_schedule
     LIMIT :limit OFFSET :offset"
 );
 

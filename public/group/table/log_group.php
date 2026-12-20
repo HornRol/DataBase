@@ -21,22 +21,22 @@ $enrollment_year = trim((string)($_GET['enrollment_year'] ?? ''));
 $comment = trim((string)($_GET['comment'] ?? ''));
 
 if ($group_name !== '') {
-    $conditions[] = 'group_name = :group_name';
+    $conditions[] = 'g.group_name = :group_name';
     $parameters['group_name'] = $group_name;
 }
 
 if ($id_specialty !== '') {
-    $conditions[] = 'ID_specialty = :id_specialty';
+    $conditions[] = 'g.ID_specialty = :id_specialty';
     $parameters['id_specialty'] = $id_specialty;
 }
 
 if ($enrollment_year !== '') {
-    $conditions[] = 'enrollment_year = :enrollment_year';
+    $conditions[] = 'g.enrollment_year = :enrollment_year';
     $parameters['enrollment_year'] = $enrollment_year;
 }
 
 if ($comment !== '') {
-    $conditions[] = 'comment LIKE :comment';
+    $conditions[] = 'g.comment LIKE :comment';
     $parameters['comment'] = "%$comment%";
 }
 
@@ -62,7 +62,7 @@ if ($type === 'filter' && empty($where)) {
     return;
 }
 
-$query = db()->prepare("SELECT COUNT(*) FROM `GROUP` $where");
+$query = db()->prepare("SELECT COUNT(*) FROM `GROUP` g $where");
 
 $query->execute($parameters);
 
@@ -81,9 +81,11 @@ $allpages = max(1, (int)ceil($count / $group_list));
 $page = min($page, $allpages);
 
 $query = db()->prepare(
-    "SELECT * FROM `GROUP`
+    "SELECT g.*, sp.name AS specialty_name
+    FROM `GROUP` g
+    LEFT JOIN SPECIALTY sp ON sp.ID_specialty = g.ID_specialty
     $where
-    ORDER BY group_name
+    ORDER BY g.group_name
     LIMIT :limit OFFSET :offset"
 );
 

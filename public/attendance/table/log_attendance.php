@@ -22,27 +22,27 @@ $is_present = trim((string)($_GET['is_present'] ?? ''));
 $description = trim((string)($_GET['description'] ?? ''));
 
 if ($id_attendance !== '') {
-    $conditions[] = 'ID_attendance = :id_attendance';
+    $conditions[] = 'a.ID_attendance = :id_attendance';
     $parameters['id_attendance'] = $id_attendance;
 }
 
 if ($id_student !== '') {
-    $conditions[] = 'ID_student = :id_student';
+    $conditions[] = 'a.ID_student = :id_student';
     $parameters['id_student'] = $id_student;
 }
 
 if ($id_schedule !== '') {
-    $conditions[] = 'ID_schedule = :id_schedule';
+    $conditions[] = 'a.ID_schedule = :id_schedule';
     $parameters['id_schedule'] = $id_schedule;
 }
 
 if ($is_present !== '') {
-    $conditions[] = 'is_present = :is_present';
+    $conditions[] = 'a.is_present = :is_present';
     $parameters['is_present'] = $is_present;
 }
 
 if ($description !== '') {
-    $conditions[] = 'description LIKE :description';
+    $conditions[] = 'a.description LIKE :description';
     $parameters['description'] = "%$description%";
 }
 
@@ -68,7 +68,7 @@ if ($type === 'filter' && empty($where)) {
     return;
 }
 
-$query = db()->prepare("SELECT COUNT(*) FROM ATTENDANCE $where");
+$query = db()->prepare("SELECT COUNT(*) FROM ATTENDANCE a $where");
 
 $query->execute($parameters);
 
@@ -87,9 +87,17 @@ $allpages = max(1, (int)ceil($count / $attendance_list));
 $page = min($page, $allpages);
 
 $query = db()->prepare(
-    "SELECT * FROM ATTENDANCE
+    "SELECT a.*, CONCAT_WS(' · ', CONCAT_WS(' ', st.last_name, st.first_name, st.patronymic), st.group_name) AS student_name,
+           CONCAT_WS(' · ', sub.name, COALESCE(s.name_group, 'Без групи'),
+                     s.lesson_date, s.lesson_time, s.lesson_type,
+                     CONCAT_WS(' ', t.last_name, t.first_name, t.patronymic)) AS lesson_name
+    FROM ATTENDANCE a
+    LEFT JOIN STUDENT st ON st.ID_student = a.ID_student
+    LEFT JOIN SCHEDULE s ON s.ID_schedule = a.ID_schedule
+    LEFT JOIN SUBJECT sub ON sub.ID_subject = s.subject_code
+    LEFT JOIN TEACHER t ON t.ID_teacher = s.ID_teacher
     $where
-    ORDER BY ID_attendance
+    ORDER BY a.ID_attendance
     LIMIT :limit OFFSET :offset"
 );
 

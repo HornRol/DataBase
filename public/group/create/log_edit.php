@@ -30,9 +30,10 @@ if ($method === 'GET' && $editing) {
         $record = $query->fetch(PDO::FETCH_ASSOC);
 
         if (!$record) {
+            http_response_code(404);
             flash('fail', 'Запис не знайдено.');
-            redirect('../table/group.php');
-            exit;
+            $messages = take_flash();
+            return;
         }
 
     } catch (PDOException $e) {
@@ -93,9 +94,10 @@ if ($method === 'POST' && $editing) {
             $query->execute(['id' => $id]);
 
             if (!$query->fetch(PDO::FETCH_ASSOC)) {
+                http_response_code(404);
                 flash('fail', 'Запис уже видалено.');
-                redirect('../table/group.php');
-                exit;
+                $messages = take_flash();
+                return;
             }
 
             flash('success', 'Дані залишилися без змін.');
@@ -109,7 +111,11 @@ if ($method === 'POST' && $editing) {
 
     } catch (PDOException $e) {
         error_log($e->getMessage());
-        flash('fail', 'Не вдалося оновити запис.');
+        if ((int)($e->errorInfo[1] ?? 0) === 1062) {
+            flash('fail', 'Група з такою назвою вже існує.', 'group_name');
+        } else {
+            flash('fail', 'Не вдалося оновити запис.');
+        }
     }
 
     $messages = take_flash();

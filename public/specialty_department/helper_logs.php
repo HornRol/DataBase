@@ -3,8 +3,11 @@
 require_once __DIR__ . '/../../src/db.php';
 require_once __DIR__ . '/../../src/helper.php';
 
-function message_out(array $messages): void {
+function message_out(array $messages, ?string $field = null): void {
     foreach ($messages as $msg) {
+        if (($msg['field'] ?? null) !== $field) {
+            continue;
+        }
         $class = $msg['type'] === 'success' ? 'success' : 'error';
         echo '<div class="message ' . $class . '">'
             . h($msg['text']) . '</div>';
@@ -98,27 +101,10 @@ function unique(string $variable, string $selected = '', bool $filter = false): 
 }
 
 function chang_fild(array $arr): array {
-    if (!$arr) {
-        return $arr;
-    }
-
-    $q = db()->prepare(
-        "SELECT ID_specialty, name FROM SPECIALTY"
-    );
-    $q->execute();
-    $specialties = $q->fetchAll(PDO::FETCH_KEY_PAIR);
-
-    $q = db()->prepare(
-        "SELECT ID_department, name FROM DEPARTMENT"
-    );
-    $q->execute();
-    $departments = $q->fetchAll(PDO::FETCH_KEY_PAIR);
-
     foreach ($arr as $i => $row) {
-        $arr[$i]['specialty_name'] = $specialties[$row['ID_specialty']] ?? 'Невідомо';
-        $arr[$i]['department_name'] = $departments[$row['ID_department']] ?? 'Невідомо';
+        $arr[$i]['specialty_name'] = $row['specialty_name'] ?? 'Невідомо';
+        $arr[$i]['department_name'] = $row['department_name'] ?? 'Невідомо';
     }
-
     return $arr;
 }
 
@@ -142,7 +128,7 @@ function valid(array &$record): ?array
 
         if (!is_string($value) || str_contains($value, chr(0))) {
             $hasErrors = true;
-            flash('fail', 'Некоректний формат поля.');
+            flash('fail', 'Некоректний формат поля.', $field);
             $data[$field] = '';
             continue;
         }
@@ -158,32 +144,32 @@ function valid(array &$record): ?array
 
     if ($data['ID_specialty'] === '' ||
         mb_strlen($data['ID_specialty'], 'UTF-8') > 3) {
-        flash('fail', 'Перевірте формат поля «Код спеціальності».');
+        flash('fail', 'Перевірте формат поля «Код спеціальності».', 'ID_specialty');
         $hasErrors = true;
     } else {
         $query = db()->prepare('SELECT 1 FROM `SPECIALTY` WHERE ID_specialty = ?');
         $query->execute([$data['ID_specialty']]);
         if (!$query->fetchColumn()) {
-            flash('fail', 'Виберіть наявний запис для поля «Код спеціальності».');
+            flash('fail', 'Виберіть наявний запис для поля «Код спеціальності».', 'ID_specialty');
             $hasErrors = true;
         }
     }
 
     if ($data['ID_department'] === '' ||
         filter_var($data['ID_department'], FILTER_VALIDATE_INT, ['options' => ['min_range' => -2147483648, 'max_range' => 2147483647]]) === false) {
-        flash('fail', 'Перевірте формат поля «Департамент».');
+        flash('fail', 'Перевірте формат поля «Департамент».', 'ID_department');
         $hasErrors = true;
     } else {
         $query = db()->prepare('SELECT 1 FROM `DEPARTMENT` WHERE ID_department = ?');
         $query->execute([$data['ID_department']]);
         if (!$query->fetchColumn()) {
-            flash('fail', 'Виберіть наявний запис для поля «Департамент».');
+            flash('fail', 'Виберіть наявний запис для поля «Департамент».', 'ID_department');
             $hasErrors = true;
         }
     }
 
     if ($data['description'] !== '' && (strlen($data['description']) > 65535)) {
-        flash('fail', 'Перевірте формат поля «Опис».');
+        flash('fail', 'Перевірте формат поля «Опис».', 'description');
         $hasErrors = true;
     }
     if ($data['description'] === '') $data['description'] = null;

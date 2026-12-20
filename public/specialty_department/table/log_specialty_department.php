@@ -20,17 +20,17 @@ $id_department = trim((string)($_GET['id_department'] ?? $_GET['ID_department'] 
 $description = trim((string)($_GET['description'] ?? ''));
 
 if ($id_specialty !== '') {
-    $conditions[] = 'ID_specialty = :id_specialty';
+    $conditions[] = 'sd.ID_specialty = :id_specialty';
     $parameters['id_specialty'] = $id_specialty;
 }
 
 if ($id_department !== '') {
-    $conditions[] = 'ID_department = :id_department';
+    $conditions[] = 'sd.ID_department = :id_department';
     $parameters['id_department'] = $id_department;
 }
 
 if ($description !== '') {
-    $conditions[] = 'description LIKE :description';
+    $conditions[] = 'sd.description LIKE :description';
     $parameters['description'] = "%$description%";
 }
 
@@ -56,7 +56,7 @@ if ($type === 'filter' && empty($where)) {
     return;
 }
 
-$query = db()->prepare("SELECT COUNT(*) FROM SPECIALTY_DEPARTMENT $where");
+$query = db()->prepare("SELECT COUNT(*) FROM SPECIALTY_DEPARTMENT sd $where");
 
 $query->execute($parameters);
 
@@ -75,9 +75,12 @@ $allpages = max(1, (int)ceil($count / $specialty_department_list));
 $page = min($page, $allpages);
 
 $query = db()->prepare(
-    "SELECT * FROM SPECIALTY_DEPARTMENT
+    "SELECT sd.*, sp.name AS specialty_name, d.name AS department_name
+    FROM SPECIALTY_DEPARTMENT sd
+    LEFT JOIN SPECIALTY sp ON sp.ID_specialty = sd.ID_specialty
+    LEFT JOIN DEPARTMENT d ON d.ID_department = sd.ID_department
     $where
-    ORDER BY ID_specialty, ID_department
+    ORDER BY sd.ID_specialty, sd.ID_department
     LIMIT :limit OFFSET :offset"
 );
 

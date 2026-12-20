@@ -13,7 +13,7 @@ if ($method === 'GET' && $action === 'confirm_delete') {
         : null;
 
     if (!$ids) {
-        flash('fail', 'Виберіть хоча б один запис.');
+        flash('fail', 'Виберіть від 1 до 50 записів.');
         redirect('grades.php');
         exit;
     }
@@ -21,7 +21,19 @@ if ($method === 'GET' && $action === 'confirm_delete') {
     $ids = array_values(array_unique($ids));
     try {
         $marks = grades_marks($ids);
-        $query = db()->prepare("SELECT * FROM GRADES WHERE ID_grade IN ($marks) ORDER BY ID_grade");
+        $query = db()->prepare(
+            "SELECT g.*, CONCAT_WS(' ', st.last_name, st.first_name, st.patronymic) AS student_name,
+                   st.group_name, a.is_present, sub.name AS subject_name, s.lesson_type,
+                   CONCAT_WS(' ', t.last_name, t.first_name, t.patronymic) AS teacher_name,
+                   s.lesson_date, s.lesson_time
+            FROM GRADES g
+            LEFT JOIN ATTENDANCE a ON a.ID_attendance = g.ID_attendance
+            LEFT JOIN STUDENT st ON st.ID_student = a.ID_student
+            LEFT JOIN SCHEDULE s ON s.ID_schedule = a.ID_schedule
+            LEFT JOIN SUBJECT sub ON sub.ID_subject = s.subject_code
+            LEFT JOIN TEACHER t ON t.ID_teacher = s.ID_teacher
+            WHERE g.ID_grade IN ($marks) ORDER BY g.ID_grade"
+        );
         $query->execute($ids);
         $selected = $query->fetchAll(PDO::FETCH_ASSOC);
         if (count($selected) !== count($ids)) {

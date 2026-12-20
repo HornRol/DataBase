@@ -3,8 +3,11 @@
 require_once __DIR__ . '/../../src/db.php';
 require_once __DIR__ . '/../../src/helper.php';
 
-function message_out(array $messages): void {
+function message_out(array $messages, ?string $field = null): void {
     foreach ($messages as $msg) {
+        if (($msg['field'] ?? null) !== $field) {
+            continue;
+        }
         $class = $msg['type'] === 'success' ? 'success' : 'error';
         echo '<div class="message ' . $class . '">'
             . h($msg['text']) . '</div>';
@@ -127,42 +130,11 @@ function unique(string $variable, string $selected = '', bool $filter = false): 
 }
 
 function chang_fild(array $arr): array {
-    if (!$arr) {
-        return $arr;
-    }
-
-    $q = db()->prepare(
-        "SELECT ID_student,
-                CONCAT_WS(' · ', CONCAT_WS(' ', last_name, first_name, patronymic), group_name)
-         FROM STUDENT"
-    );
-    $q->execute();
-    $students = $q->fetchAll(PDO::FETCH_KEY_PAIR);
-
-    $q = db()->prepare(
-        "SELECT s.ID_schedule,
-                CONCAT_WS(' · ', sub.name, COALESCE(s.name_group, 'Без групи'),
-                          s.lesson_date, s.lesson_time, s.lesson_type,
-                          CONCAT_WS(' ', t.last_name, t.first_name, t.patronymic))
-         FROM SCHEDULE s
-         JOIN SUBJECT sub ON sub.ID_subject = s.subject_code
-         JOIN TEACHER t ON t.ID_teacher = s.ID_teacher"
-    );
-    $q->execute();
-    $lessons = $q->fetchAll(PDO::FETCH_KEY_PAIR);
-
     foreach ($arr as $i => $row) {
-        $arr[$i]['student_name'] = $students[$row['ID_student']] ?? 'Невідомо';
-        $arr[$i]['lesson_name'] = $lessons[$row['ID_schedule']] ?? 'Невідомо';
-        if ((string)$row['is_present'] === '1') {
-            $arr[$i]['presence_name'] = 'Присутній';
-        } else if ((string)$row['is_present'] === '0') {
-            $arr[$i]['presence_name'] = 'Відсутній';
-        } else {
-            $arr[$i]['presence_name'] = 'Невідомо';
-        }
+        $arr[$i]['student_name'] = $row['student_name'] ?? 'Невідомо';
+        $arr[$i]['lesson_name'] = $row['lesson_name'] ?? 'Невідомо';
+        $arr[$i]['presence_name'] = (string)$row['is_present'] === '1' ? 'Присутній' : 'Відсутній';
     }
-
     return $arr;
 }
 
@@ -186,7 +158,7 @@ function valid(array &$record): ?array
 
         if (!is_string($value) || str_contains($value, chr(0))) {
             $hasErrors = true;
-            flash('fail', 'Некоректний формат поля.');
+            flash('fail', 'Некоректний формат поля.', $field);
             $data[$field] = '';
             continue;
         }
@@ -202,38 +174,38 @@ function valid(array &$record): ?array
 
     if ($data['ID_student'] === '' ||
         filter_var($data['ID_student'], FILTER_VALIDATE_INT, ['options' => ['min_range' => -2147483648, 'max_range' => 2147483647]]) === false) {
-        flash('fail', 'Перевірте формат поля «Студент».');
+        flash('fail', 'Перевірте формат поля «Студент».', 'ID_student');
         $hasErrors = true;
     } else {
         $query = db()->prepare('SELECT 1 FROM `STUDENT` WHERE ID_student = ?');
         $query->execute([$data['ID_student']]);
         if (!$query->fetchColumn()) {
-            flash('fail', 'Виберіть наявний запис для поля «Студент».');
+            flash('fail', 'Виберіть наявний запис для поля «Студент».', 'ID_student');
             $hasErrors = true;
         }
     }
 
     if ($data['ID_schedule'] === '' ||
         filter_var($data['ID_schedule'], FILTER_VALIDATE_INT, ['options' => ['min_range' => -2147483648, 'max_range' => 2147483647]]) === false) {
-        flash('fail', 'Перевірте формат поля «Заняття».');
+        flash('fail', 'Перевірте формат поля «Заняття».', 'ID_schedule');
         $hasErrors = true;
     } else {
         $query = db()->prepare('SELECT 1 FROM `SCHEDULE` WHERE ID_schedule = ?');
         $query->execute([$data['ID_schedule']]);
         if (!$query->fetchColumn()) {
-            flash('fail', 'Виберіть наявний запис для поля «Заняття».');
+            flash('fail', 'Виберіть наявний запис для поля «Заняття».', 'ID_schedule');
             $hasErrors = true;
         }
     }
 
     if ($data['is_present'] === '' ||
         !in_array($data['is_present'], ['0', '1'], true)) {
-        flash('fail', 'Перевірте формат поля «Присутність».');
+        flash('fail', 'Перевірте формат поля «Присутність».', 'is_present');
         $hasErrors = true;
     }
 
     if ($data['description'] !== '' && (strlen($data['description']) > 65535)) {
-        flash('fail', 'Перевірте формат поля «Опис».');
+        flash('fail', 'Перевірте формат поля «Опис».', 'description');
         $hasErrors = true;
     }
     if ($data['description'] === '') $data['description'] = null;

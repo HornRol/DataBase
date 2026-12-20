@@ -28,57 +28,57 @@ $status = trim((string)($_GET['status'] ?? ''));
 $description = trim((string)($_GET['description'] ?? ''));
 
 if ($id_teacher !== '') {
-    $conditions[] = 'ID_teacher = :id_teacher';
+    $conditions[] = 't.ID_teacher = :id_teacher';
     $parameters['id_teacher'] = $id_teacher;
 }
 
 if ($last_name !== '') {
-    $conditions[] = 'last_name LIKE :last_name';
+    $conditions[] = 't.last_name LIKE :last_name';
     $parameters['last_name'] = "%$last_name%";
 }
 
 if ($first_name !== '') {
-    $conditions[] = 'first_name LIKE :first_name';
+    $conditions[] = 't.first_name LIKE :first_name';
     $parameters['first_name'] = "%$first_name%";
 }
 
 if ($patronymic !== '') {
-    $conditions[] = 'patronymic LIKE :patronymic';
+    $conditions[] = 't.patronymic LIKE :patronymic';
     $parameters['patronymic'] = "%$patronymic%";
 }
 
 if ($birth_date !== '') {
-    $conditions[] = 'birth_date = :birth_date';
+    $conditions[] = 't.birth_date = :birth_date';
     $parameters['birth_date'] = $birth_date;
 }
 
 if ($phone !== '') {
-    $conditions[] = 'phone LIKE :phone';
+    $conditions[] = 't.phone LIKE :phone';
     $parameters['phone'] = "%$phone%";
 }
 
 if ($email !== '') {
-    $conditions[] = 'email LIKE :email';
+    $conditions[] = 't.email LIKE :email';
     $parameters['email'] = "%$email%";
 }
 
 if ($position !== '') {
-    $conditions[] = 'position LIKE :position';
+    $conditions[] = 't.position LIKE :position';
     $parameters['position'] = "%$position%";
 }
 
 if ($id_department !== '') {
-    $conditions[] = 'ID_department = :id_department';
+    $conditions[] = 't.ID_department = :id_department';
     $parameters['id_department'] = $id_department;
 }
 
 if ($status !== '') {
-    $conditions[] = 'status LIKE :status';
+    $conditions[] = 't.status LIKE :status';
     $parameters['status'] = "%$status%";
 }
 
 if ($description !== '') {
-    $conditions[] = 'description LIKE :description';
+    $conditions[] = 't.description LIKE :description';
     $parameters['description'] = "%$description%";
 }
 
@@ -104,7 +104,7 @@ if ($type === 'filter' && empty($where)) {
     return;
 }
 
-$query = db()->prepare("SELECT COUNT(*) FROM TEACHER $where");
+$query = db()->prepare("SELECT COUNT(*) FROM TEACHER t $where");
 
 $query->execute($parameters);
 
@@ -123,9 +123,11 @@ $allpages = max(1, (int)ceil($count / $lecturer_list));
 $page = min($page, $allpages);
 
 $query = db()->prepare(
-    "SELECT * FROM TEACHER
+    "SELECT t.*, d.name AS department_name
+    FROM TEACHER t
+    LEFT JOIN DEPARTMENT d ON d.ID_department = t.ID_department
     $where
-    ORDER BY ID_teacher
+    ORDER BY t.ID_teacher
     LIMIT :limit OFFSET :offset"
 );
 

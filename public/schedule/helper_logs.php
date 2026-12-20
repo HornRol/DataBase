@@ -3,8 +3,11 @@
 require_once __DIR__ . '/../../src/db.php';
 require_once __DIR__ . '/../../src/helper.php';
 
-function message_out(array $messages): void {
+function message_out(array $messages, ?string $field = null): void {
     foreach ($messages as $msg) {
+        if (($msg['field'] ?? null) !== $field) {
+            continue;
+        }
         $class = $msg['type'] === 'success' ? 'success' : 'error';
         echo '<div class="message ' . $class . '">'
             . h($msg['text']) . '</div>';
@@ -132,29 +135,11 @@ function unique(string $variable, string $selected = '', bool $filter = false): 
 }
 
 function chang_fild(array $arr): array {
-    if (!$arr) {
-        return $arr;
-    }
-
-    $q = db()->prepare(
-        "SELECT ID_subject, name FROM SUBJECT"
-    );
-    $q->execute();
-    $subjects = $q->fetchAll(PDO::FETCH_KEY_PAIR);
-
-    $q = db()->prepare(
-        "SELECT ID_teacher, CONCAT_WS(' ', last_name, first_name, patronymic)
-         FROM TEACHER"
-    );
-    $q->execute();
-    $teachers = $q->fetchAll(PDO::FETCH_KEY_PAIR);
-
     foreach ($arr as $i => $row) {
-        $arr[$i]['subject_name'] = $subjects[$row['subject_code']] ?? 'Невідомо';
-        $arr[$i]['teacher_name'] = $teachers[$row['ID_teacher']] ?? 'Невідомо';
-        $arr[$i]['group_label'] = $row['name_group'] ?? 'Без групи';
+        $arr[$i]['subject_name'] = $row['subject_name'] ?? 'Невідомо';
+        $arr[$i]['teacher_name'] = $row['teacher_name'] ?? 'Невідомо';
+        $arr[$i]['group_label'] = $row['group_label'] ?? 'Без групи';
     }
-
     return $arr;
 }
 
@@ -178,7 +163,7 @@ function valid(array &$record): ?array
 
         if (!is_string($value) || str_contains($value, chr(0))) {
             $hasErrors = true;
-            flash('fail', 'Некоректний формат поля.');
+            flash('fail', 'Некоректний формат поля.', $field);
             $data[$field] = '';
             continue;
         }
@@ -194,39 +179,39 @@ function valid(array &$record): ?array
 
     if ($data['name_group'] === '' ||
         mb_strlen($data['name_group'], 'UTF-8') > 10) {
-        flash('fail', 'Перевірте формат поля «Група».');
+        flash('fail', 'Перевірте формат поля «Група».', 'name_group');
         $hasErrors = true;
     } else {
         $query = db()->prepare('SELECT 1 FROM `GROUP` WHERE group_name = ?');
         $query->execute([$data['name_group']]);
         if (!$query->fetchColumn()) {
-            flash('fail', 'Виберіть наявний запис для поля «Група».');
+            flash('fail', 'Виберіть наявний запис для поля «Група».', 'name_group');
             $hasErrors = true;
         }
     }
 
     if ($data['subject_code'] === '' ||
         mb_strlen($data['subject_code'], 'UTF-8') > 6) {
-        flash('fail', 'Перевірте формат поля «Предмет».');
+        flash('fail', 'Перевірте формат поля «Предмет».', 'subject_code');
         $hasErrors = true;
     } else {
         $query = db()->prepare('SELECT 1 FROM `SUBJECT` WHERE ID_subject = ?');
         $query->execute([$data['subject_code']]);
         if (!$query->fetchColumn()) {
-            flash('fail', 'Виберіть наявний запис для поля «Предмет».');
+            flash('fail', 'Виберіть наявний запис для поля «Предмет».', 'subject_code');
             $hasErrors = true;
         }
     }
 
     if ($data['ID_teacher'] === '' ||
         filter_var($data['ID_teacher'], FILTER_VALIDATE_INT, ['options' => ['min_range' => -2147483648, 'max_range' => 2147483647]]) === false) {
-        flash('fail', 'Перевірте формат поля «Викладач».');
+        flash('fail', 'Перевірте формат поля «Викладач».', 'ID_teacher');
         $hasErrors = true;
     } else {
         $query = db()->prepare('SELECT 1 FROM `TEACHER` WHERE ID_teacher = ?');
         $query->execute([$data['ID_teacher']]);
         if (!$query->fetchColumn()) {
-            flash('fail', 'Виберіть наявний запис для поля «Викладач».');
+            flash('fail', 'Виберіть наявний запис для поля «Викладач».', 'ID_teacher');
             $hasErrors = true;
         }
     }
@@ -236,7 +221,7 @@ function valid(array &$record): ?array
         !$date ||
         $date->format('Y-m-d') !== $data['lesson_date'] ||
         (int)$date->format('Y') < 1000) {
-        flash('fail', 'Перевірте формат поля «Дата заняття».');
+        flash('fail', 'Перевірте формат поля «Дата заняття».', 'lesson_date');
         $hasErrors = true;
     }
     if (strlen($data['lesson_time']) === 5) $data['lesson_time'] .= ':00';
@@ -245,18 +230,18 @@ function valid(array &$record): ?array
     if ($data['lesson_time'] === '' ||
         !$date ||
         $date->format('H:i:s') !== $data['lesson_time']) {
-        flash('fail', 'Перевірте формат поля «Час заняття».');
+        flash('fail', 'Перевірте формат поля «Час заняття».', 'lesson_time');
         $hasErrors = true;
     }
 
     if ($data['lesson_type'] === '' ||
         mb_strlen($data['lesson_type'], 'UTF-8') > 30) {
-        flash('fail', 'Перевірте формат поля «Тип заняття».');
+        flash('fail', 'Перевірте формат поля «Тип заняття».', 'lesson_type');
         $hasErrors = true;
     }
 
     if ($data['classroom'] !== '' && (mb_strlen($data['classroom'], 'UTF-8') > 50)) {
-        flash('fail', 'Перевірте формат поля «Аудиторія».');
+        flash('fail', 'Перевірте формат поля «Аудиторія».', 'classroom');
         $hasErrors = true;
     }
     if ($data['classroom'] === '') $data['classroom'] = null;
@@ -264,19 +249,19 @@ function valid(array &$record): ?array
     if ($data['link'] !== '' && (mb_strlen($data['link'], 'UTF-8') > 500 ||
         !filter_var($data['link'], FILTER_VALIDATE_URL) ||
         !preg_match('~^https?://~i', $data['link']))) {
-        flash('fail', 'Перевірте формат поля «Посилання».');
+        flash('fail', 'Перевірте формат поля «Посилання».', 'link');
         $hasErrors = true;
     }
     if ($data['link'] === '') $data['link'] = null;
 
     if ($data['status'] === '' ||
         mb_strlen($data['status'], 'UTF-8') > 30) {
-        flash('fail', 'Перевірте формат поля «Статус».');
+        flash('fail', 'Перевірте формат поля «Статус».', 'status');
         $hasErrors = true;
     }
 
     if ($data['description'] !== '' && (strlen($data['description']) > 65535)) {
-        flash('fail', 'Перевірте формат поля «Опис».');
+        flash('fail', 'Перевірте формат поля «Опис».', 'description');
         $hasErrors = true;
     }
     if ($data['description'] === '') $data['description'] = null;

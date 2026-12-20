@@ -79,3 +79,5 @@ form > a { text-align: center; padding: 3px; }
 }
 .success { background: #41573e; color: #e8f9df; }
 .error { background: #593936; color: #ffdfd9; }
+
+label .message { margin: 4px 0 0; padding: 6px 9px; font-size: 14px; }

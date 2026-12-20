@@ -1,6 +1,6 @@
 <?php
 require_once __DIR__ . '/../helper_logs.php';
-if (!empty($creating) && $method === 'POST') {
+if (!empty($creating) && $method === 'POST' && empty($refresh)) {
 
     csrf_token_check();
 

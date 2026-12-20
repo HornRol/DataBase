@@ -3,8 +3,11 @@
 require_once __DIR__ . '/../../src/db.php';
 require_once __DIR__ . '/../../src/helper.php';
 
-function message_out(array $messages): void {
+function message_out(array $messages, ?string $field = null): void {
     foreach ($messages as $msg) {
+        if (($msg['field'] ?? null) !== $field) {
+            continue;
+        }
         $class = $msg['type'] === 'success' ? 'success' : 'error';
         echo '<div class="message ' . $class . '">'
             . h($msg['text']) . '</div>';
@@ -116,20 +119,9 @@ function unique(string $variable, string $selected = '', bool $filter = false): 
 }
 
 function chang_fild(array $arr): array {
-    if (!$arr) {
-        return $arr;
-    }
-
-    $q = db()->prepare(
-        "SELECT ID_department, name FROM DEPARTMENT"
-    );
-    $q->execute();
-    $departments = $q->fetchAll(PDO::FETCH_KEY_PAIR);
-
     foreach ($arr as $i => $row) {
-        $arr[$i]['department_name'] = $departments[$row['ID_department']] ?? 'Невідомо';
+        $arr[$i]['department_name'] = $row['department_name'] ?? 'Невідомо';
     }
-
     return $arr;
 }
 
@@ -153,7 +145,7 @@ function valid(array &$record): ?array
 
         if (!is_string($value) || str_contains($value, chr(0))) {
             $hasErrors = true;
-            flash('fail', 'Некоректний формат поля.');
+            flash('fail', 'Некоректний формат поля.', $field);
             $data[$field] = '';
             continue;
         }
@@ -169,18 +161,18 @@ function valid(array &$record): ?array
 
     if ($data['last_name'] === '' ||
         mb_strlen($data['last_name'], 'UTF-8') > 100) {
-        flash('fail', 'Перевірте формат поля «Прізвище».');
+        flash('fail', 'Перевірте формат поля «Прізвище».', 'last_name');
         $hasErrors = true;
     }
 
     if ($data['first_name'] === '' ||
         mb_strlen($data['first_name'], 'UTF-8') > 100) {
-        flash('fail', 'Перевірте формат поля «Ім’я».');
+        flash('fail', 'Перевірте формат поля «Ім’я».', 'first_name');
         $hasErrors = true;
     }
 
     if ($data['patronymic'] !== '' && (mb_strlen($data['patronymic'], 'UTF-8') > 100)) {
-        flash('fail', 'Перевірте формат поля «По батькові».');
+        flash('fail', 'Перевірте формат поля «По батькові».', 'patronymic');
         $hasErrors = true;
     }
     if ($data['patronymic'] === '') $data['patronymic'] = null;
@@ -190,52 +182,52 @@ function valid(array &$record): ?array
         $date->format('Y-m-d') !== $data['birth_date'] ||
         (int)$date->format('Y') < 1000 ||
         $date > new DateTimeImmutable('today'))) {
-        flash('fail', 'Перевірте формат поля «Дата народження».');
+        flash('fail', 'Перевірте формат поля «Дата народження».', 'birth_date');
         $hasErrors = true;
     }
     if ($data['birth_date'] === '') $data['birth_date'] = null;
 
     if ($data['phone'] !== '' && (mb_strlen($data['phone'], 'UTF-8') > 20 ||
         !preg_match('/^(?:[+][1-9][0-9]{6,14}|0[0-9]{9})$/D', $data['phone']))) {
-        flash('fail', 'Перевірте формат поля «Телефон».');
+        flash('fail', 'Перевірте формат поля «Телефон».', 'phone');
         $hasErrors = true;
     }
     if ($data['phone'] === '') $data['phone'] = null;
 
     if ($data['email'] !== '' && (mb_strlen($data['email'], 'UTF-8') > 150 ||
         !filter_var($data['email'], FILTER_VALIDATE_EMAIL))) {
-        flash('fail', 'Перевірте формат поля «Електронна пошта».');
+        flash('fail', 'Перевірте формат поля «Електронна пошта».', 'email');
         $hasErrors = true;
     }
     if ($data['email'] === '') $data['email'] = null;
 
     if ($data['position'] !== '' && (mb_strlen($data['position'], 'UTF-8') > 100)) {
-        flash('fail', 'Перевірте формат поля «Посада».');
+        flash('fail', 'Перевірте формат поля «Посада».', 'position');
         $hasErrors = true;
     }
     if ($data['position'] === '') $data['position'] = null;
 
     if ($data['ID_department'] === '' ||
         filter_var($data['ID_department'], FILTER_VALIDATE_INT, ['options' => ['min_range' => -2147483648, 'max_range' => 2147483647]]) === false) {
-        flash('fail', 'Перевірте формат поля «Департамент».');
+        flash('fail', 'Перевірте формат поля «Департамент».', 'ID_department');
         $hasErrors = true;
     } else {
         $query = db()->prepare('SELECT 1 FROM `DEPARTMENT` WHERE ID_department = ?');
         $query->execute([$data['ID_department']]);
         if (!$query->fetchColumn()) {
-            flash('fail', 'Виберіть наявний запис для поля «Департамент».');
+            flash('fail', 'Виберіть наявний запис для поля «Департамент».', 'ID_department');
             $hasErrors = true;
         }
     }
 
     if ($data['status'] !== '' && (mb_strlen($data['status'], 'UTF-8') > 30)) {
-        flash('fail', 'Перевірте формат поля «Статус».');
+        flash('fail', 'Перевірте формат поля «Статус».', 'status');
         $hasErrors = true;
     }
     if ($data['status'] === '') $data['status'] = null;
 
     if ($data['description'] !== '' && (strlen($data['description']) > 65535)) {
-        flash('fail', 'Перевірте формат поля «Опис».');
+        flash('fail', 'Перевірте формат поля «Опис».', 'description');
         $hasErrors = true;
     }
     if ($data['description'] === '') $data['description'] = null;

@@ -30,7 +30,11 @@ if (!empty($creating) && $method === 'POST') {
 
     } catch (PDOException $e) {
         error_log($e->getMessage());
-        flash('fail', 'Не вдалося створити запис.');
+        if ((int)($e->errorInfo[1] ?? 0) === 1062) {
+            flash('fail', 'Такий код предмета вже існує.', 'ID_subject');
+        } else {
+            flash('fail', 'Не вдалося створити запис.');
+        }
     }
 
     $messages = take_flash();

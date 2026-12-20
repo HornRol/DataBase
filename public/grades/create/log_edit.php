@@ -22,7 +22,11 @@ if ($method === 'GET' && $editing) {
 
     try {
         $query = db()->prepare(
-            'SELECT * FROM GRADES WHERE ID_grade = :id'
+            'SELECT g.*, st.group_name, st.ID_student
+             FROM GRADES g
+             JOIN ATTENDANCE a ON a.ID_attendance = g.ID_attendance
+             JOIN STUDENT st ON st.ID_student = a.ID_student
+             WHERE g.ID_grade = :id'
         );
 
         $query->execute(['id' => $id]);
@@ -30,9 +34,10 @@ if ($method === 'GET' && $editing) {
         $record = $query->fetch(PDO::FETCH_ASSOC);
 
         if (!$record) {
+            http_response_code(404);
             flash('fail', 'Запис не знайдено.');
-            redirect('../table/grades.php');
-            exit;
+            $messages = take_flash();
+            return;
         }
 
     } catch (PDOException $e) {
@@ -43,6 +48,17 @@ if ($method === 'GET' && $editing) {
     }
 
     return;
+}
+
+$refresh = $method === 'POST' && in_array($_POST['refresh'] ?? '', ['students', 'lessons'], true);
+if ($refresh) {
+    csrf_token_check();
+    foreach (['group_name', 'ID_student', 'score', 'grade_type', 'updated_at', 'description'] as $field) {
+        $record[$field] = is_string($_POST[$field] ?? null) ? $_POST[$field] : '';
+    }
+    if ($_POST['refresh'] === 'students') {
+        $record['ID_student'] = '';
+    }
 }
 
 if ($method === 'POST' && $editing) {
@@ -57,6 +73,17 @@ if ($method === 'POST' && $editing) {
     }
 
     $id = $ids[0];
+
+    if ($refresh) {
+        $check = db()->prepare('SELECT 1 FROM GRADES WHERE ID_grade = ?');
+        $check->execute([$id]);
+        if (!$check->fetchColumn()) {
+            http_response_code(404);
+            flash('fail', 'Запис уже видалено.');
+            $messages = take_flash();
+        }
+        return;
+    }
 
     $data = valid($record);
 
@@ -94,9 +121,10 @@ if ($method === 'POST' && $editing) {
             $query->execute(['id' => $id]);
 
             if (!$query->fetch(PDO::FETCH_ASSOC)) {
+                http_response_code(404);
                 flash('fail', 'Запис уже видалено.');
-                redirect('../table/grades.php');
-                exit;
+                $messages = take_flash();
+                return;
             }
 
             flash('success', 'Дані залишилися без змін.');

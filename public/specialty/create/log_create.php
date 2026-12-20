@@ -30,7 +30,15 @@ if (!empty($creating) && $method === 'POST') {
 
     } catch (PDOException $e) {
         error_log($e->getMessage());
-        flash('fail', 'Не вдалося створити запис.');
+        if ((int)($e->errorInfo[1] ?? 0) === 1062) {
+            if (str_contains($e->errorInfo[2] ?? '', 'PRIMARY')) {
+                flash('fail', 'Такий код спеціальності вже існує.', 'ID_specialty');
+            } else {
+                flash('fail', 'Спеціальність із такою назвою вже існує.', 'name');
+            }
+        } else {
+            flash('fail', 'Не вдалося створити запис.');
+        }
     }
 
     $messages = take_flash();

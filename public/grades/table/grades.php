@@ -48,7 +48,14 @@ require_once __DIR__ . '/log_grades.php';
     <tr>
         <th>Вибір</th>
         <th>ID</th>
-        <th>Запис відвідування</th>
+        <th>Студент</th>
+        <th>Група</th>
+        <th>Предмет</th>
+        <th>Тип заняття</th>
+        <th>Викладач</th>
+        <th>Дата заняття</th>
+        <th>Час заняття</th>
+        <th>Присутність</th>
         <th>Бал</th>
         <th>Тип оцінки</th>
         <th>Дата й час оновлення</th>
@@ -58,7 +65,7 @@ require_once __DIR__ . '/log_grades.php';
     <?php if (empty($grades)): ?>
 
         <tr>
-            <td colspan="7">Записів не знайдено</td>
+            <td colspan="14">Записів не знайдено</td>
         </tr>
 
     <?php else: ?>
@@ -68,7 +75,7 @@ require_once __DIR__ . '/log_grades.php';
             <tr>
                 <td><input type="checkbox" id="row-<?= $i ?>" name="selected_id[]" value="<?= h((string)$row['ID_grade']) ?>"></td>
 
-                <?php foreach (['ID_grade', 'attendance_name', 'score', 'grade_type', 'updated_at', 'description'] as $field): ?>
+                <?php foreach (['ID_grade', 'student_name', 'group_name', 'subject_name', 'lesson_type', 'teacher_name', 'lesson_date', 'lesson_time', 'presence_name', 'score', 'grade_type', 'updated_at', 'description'] as $field): ?>
                     <td><label for="row-<?= $i ?>"><?= h((string)($row[$field] ?? '')) ?></label></td>
                 <?php endforeach; ?>
             </tr>

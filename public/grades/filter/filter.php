@@ -18,10 +18,24 @@ require_once __DIR__ . '/../table/log_grades.php';
     <label>ID
         <input name="id_grade" type="number" value="<?= h($id_grade) ?>">
     </label>
-    <label>Запис відвідування
+    <label>Група
+        <select name="group_name">
+            <option value="">Усі</option>
+            <?= unique('group_name', $group, true) ?>
+        </select>
+    </label>
+    <button type="submit" name="refresh" value="students" formaction="filter.php">Показати студентів</button>
+    <label>Студент
+        <select name="ID_student">
+            <option value="">Усі</option>
+            <?= unique('ID_student', $student, true, $group) ?>
+        </select>
+    </label>
+    <button type="submit" name="refresh" value="lessons" formaction="filter.php">Показати заняття</button>
+    <label>Заняття
         <select name="id_attendance">
             <option value="">Усі</option>
-            <?= unique('ID_attendance', $id_attendance, true) ?>
+            <?= unique('ID_attendance', $id_attendance, true, $group, $student) ?>
         </select>
     </label>
     <label>Бал

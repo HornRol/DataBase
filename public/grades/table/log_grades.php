@@ -22,33 +22,50 @@ $grade_type = trim((string)($_GET['grade_type'] ?? ''));
 $updated_at = trim((string)($_GET['updated_at'] ?? ''));
 $description = trim((string)($_GET['description'] ?? ''));
 
+$group = trim((string)($_GET['group_name'] ?? ''));
+$student = trim((string)($_GET['ID_student'] ?? ''));
+if (($_GET['refresh'] ?? '') === 'students') {
+    $student = '';
+    $id_attendance = '';
+} elseif (($_GET['refresh'] ?? '') === 'lessons') {
+    $id_attendance = '';
+}
+if ($group !== '') {
+    $conditions[] = 'st.group_name = :group_name';
+    $parameters['group_name'] = $group;
+}
+if ($student !== '') {
+    $conditions[] = 'st.ID_student = :student';
+    $parameters['student'] = $student;
+}
+
 if ($id_grade !== '') {
-    $conditions[] = 'ID_grade = :id_grade';
+    $conditions[] = 'g.ID_grade = :id_grade';
     $parameters['id_grade'] = $id_grade;
 }
 
 if ($id_attendance !== '') {
-    $conditions[] = 'ID_attendance = :id_attendance';
+    $conditions[] = 'g.ID_attendance = :id_attendance';
     $parameters['id_attendance'] = $id_attendance;
 }
 
 if ($score !== '') {
-    $conditions[] = 'score = :score';
+    $conditions[] = 'g.score = :score';
     $parameters['score'] = $score;
 }
 
 if ($grade_type !== '') {
-    $conditions[] = 'grade_type LIKE :grade_type';
+    $conditions[] = 'g.grade_type LIKE :grade_type';
     $parameters['grade_type'] = "%$grade_type%";
 }
 
 if ($updated_at !== '') {
-    $conditions[] = 'updated_at = :updated_at';
+    $conditions[] = 'g.updated_at = :updated_at';
     $parameters['updated_at'] = str_replace('T', ' ', $updated_at);
 }
 
 if ($description !== '') {
-    $conditions[] = 'description LIKE :description';
+    $conditions[] = 'g.description LIKE :description';
     $parameters['description'] = "%$description%";
 }
 
@@ -74,7 +91,9 @@ if ($type === 'filter' && empty($where)) {
     return;
 }
 
-$query = db()->prepare("SELECT COUNT(*) FROM GRADES $where");
+$query = db()->prepare("SELECT COUNT(*) FROM GRADES g
+    LEFT JOIN ATTENDANCE a ON a.ID_attendance = g.ID_attendance
+    LEFT JOIN STUDENT st ON st.ID_student = a.ID_student $where");
 
 $query->execute($parameters);
 
@@ -93,9 +112,18 @@ $allpages = max(1, (int)ceil($count / $grades_list));
 $page = min($page, $allpages);
 
 $query = db()->prepare(
-    "SELECT * FROM GRADES
+    "SELECT g.*, CONCAT_WS(' ', st.last_name, st.first_name, st.patronymic) AS student_name,
+           st.group_name, a.is_present, sub.name AS subject_name, s.lesson_type,
+           CONCAT_WS(' ', t.last_name, t.first_name, t.patronymic) AS teacher_name,
+           s.lesson_date, s.lesson_time
+    FROM GRADES g
+    LEFT JOIN ATTENDANCE a ON a.ID_attendance = g.ID_attendance
+    LEFT JOIN STUDENT st ON st.ID_student = a.ID_student
+    LEFT JOIN SCHEDULE s ON s.ID_schedule = a.ID_schedule
+    LEFT JOIN SUBJECT sub ON sub.ID_subject = s.subject_code
+    LEFT JOIN TEACHER t ON t.ID_teacher = s.ID_teacher
     $where
-    ORDER BY ID_grade
+    ORDER BY g.ID_grade
     LIMIT :limit OFFSET :offset"
 );
 

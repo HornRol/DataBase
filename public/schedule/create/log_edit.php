@@ -30,9 +30,10 @@ if ($method === 'GET' && $editing) {
         $record = $query->fetch(PDO::FETCH_ASSOC);
 
         if (!$record) {
+            http_response_code(404);
             flash('fail', 'Запис не знайдено.');
-            redirect('../table/schedule.php');
-            exit;
+            $messages = take_flash();
+            return;
         }
 
     } catch (PDOException $e) {
@@ -99,9 +100,10 @@ if ($method === 'POST' && $editing) {
             $query->execute(['id' => $id]);
 
             if (!$query->fetch(PDO::FETCH_ASSOC)) {
+                http_response_code(404);
                 flash('fail', 'Запис уже видалено.');
-                redirect('../table/schedule.php');
-                exit;
+                $messages = take_flash();
+                return;
             }
 
             flash('success', 'Дані залишилися без змін.');

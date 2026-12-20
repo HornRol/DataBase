@@ -3,8 +3,11 @@
 require_once __DIR__ . '/../../src/db.php';
 require_once __DIR__ . '/../../src/helper.php';
 
-function message_out(array $messages): void {
+function message_out(array $messages, ?string $field = null): void {
     foreach ($messages as $msg) {
+        if (($msg['field'] ?? null) !== $field) {
+            continue;
+        }
         $class = $msg['type'] === 'success' ? 'success' : 'error';
         echo '<div class="message ' . $class . '">'
             . h($msg['text']) . '</div>';
@@ -121,7 +124,7 @@ function valid(array &$record): ?array
 
         if (!is_string($value) || str_contains($value, chr(0))) {
             $hasErrors = true;
-            flash('fail', 'Некоректний формат поля.');
+            flash('fail', 'Некоректний формат поля.', $field);
             $data[$field] = '';
             continue;
         }
@@ -137,42 +140,42 @@ function valid(array &$record): ?array
 
     if (($data['ID_subject'] === '' ||
         mb_strlen($data['ID_subject'], 'UTF-8') > 6)) {
-        flash('fail', 'Перевірте формат поля «Код предмета».');
+        flash('fail', 'Перевірте формат поля «Код предмета».', 'ID_subject');
         $hasErrors = true;
     }
 
     if ($data['name'] === '' ||
         mb_strlen($data['name'], 'UTF-8') > 150) {
-        flash('fail', 'Перевірте формат поля «Назва».');
+        flash('fail', 'Перевірте формат поля «Назва».', 'name');
         $hasErrors = true;
     }
 
     if ($data['total_hours'] !== '' && (filter_var($data['total_hours'], FILTER_VALIDATE_INT, ['options' => ['min_range' => -2147483648, 'max_range' => 2147483647]]) === false)) {
-        flash('fail', 'Перевірте формат поля «Загальна кількість годин».');
+        flash('fail', 'Перевірте формат поля «Загальна кількість годин».', 'total_hours');
         $hasErrors = true;
     }
     if ($data['total_hours'] === '') $data['total_hours'] = null;
 
     if ($data['assessment_type'] !== '' && (mb_strlen($data['assessment_type'], 'UTF-8') > 50)) {
-        flash('fail', 'Перевірте формат поля «Форма контролю».');
+        flash('fail', 'Перевірте формат поля «Форма контролю».', 'assessment_type');
         $hasErrors = true;
     }
     if ($data['assessment_type'] === '') $data['assessment_type'] = null;
 
     if ($data['course_year'] !== '' && (filter_var($data['course_year'], FILTER_VALIDATE_INT, ['options' => ['min_range' => -2147483648, 'max_range' => 2147483647]]) === false)) {
-        flash('fail', 'Перевірте формат поля «Курс».');
+        flash('fail', 'Перевірте формат поля «Курс».', 'course_year');
         $hasErrors = true;
     }
     if ($data['course_year'] === '') $data['course_year'] = null;
 
     if ($data['semester'] !== '' && (filter_var($data['semester'], FILTER_VALIDATE_INT, ['options' => ['min_range' => -2147483648, 'max_range' => 2147483647]]) === false)) {
-        flash('fail', 'Перевірте формат поля «Семестр».');
+        flash('fail', 'Перевірте формат поля «Семестр».', 'semester');
         $hasErrors = true;
     }
     if ($data['semester'] === '') $data['semester'] = null;
 
     if ($data['description'] !== '' && (strlen($data['description']) > 65535)) {
-        flash('fail', 'Перевірте формат поля «Опис».');
+        flash('fail', 'Перевірте формат поля «Опис».', 'description');
         $hasErrors = true;
     }
     if ($data['description'] === '') $data['description'] = null;

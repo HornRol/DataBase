@@ -13,7 +13,7 @@ if ($method === 'GET' && $action === 'confirm_delete') {
         : null;
 
     if (!$ids) {
-        flash('fail', 'Виберіть хоча б один запис.');
+        flash('fail', 'Виберіть від 1 до 50 записів.');
         redirect('specialty_department.php');
         exit;
     }
@@ -21,7 +21,13 @@ if ($method === 'GET' && $action === 'confirm_delete') {
     $ids = array_values(array_unique($ids));
     try {
         $selected = [];
-        $query = db()->prepare('SELECT * FROM SPECIALTY_DEPARTMENT WHERE ID_department = ? AND ID_specialty = ?');
+        $query = db()->prepare(
+            "SELECT sd.*, sp.name AS specialty_name, d.name AS department_name
+            FROM SPECIALTY_DEPARTMENT sd
+            LEFT JOIN SPECIALTY sp ON sp.ID_specialty = sd.ID_specialty
+            LEFT JOIN DEPARTMENT d ON d.ID_department = sd.ID_department
+            WHERE sd.ID_department = ? AND sd.ID_specialty = ?"
+        );
         foreach ($ids as $id) {
             $query->execute(explode(':', $id, 2));
             $row = $query->fetch(PDO::FETCH_ASSOC);

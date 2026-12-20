@@ -3,8 +3,11 @@
 require_once __DIR__ . '/../../src/db.php';
 require_once __DIR__ . '/../../src/helper.php';
 
-function message_out(array $messages): void {
+function message_out(array $messages, ?string $field = null): void {
     foreach ($messages as $msg) {
+        if (($msg['field'] ?? null) !== $field) {
+            continue;
+        }
         $class = $msg['type'] === 'success' ? 'success' : 'error';
         echo '<div class="message ' . $class . '">'
             . h($msg['text']) . '</div>';
@@ -136,7 +139,7 @@ function valid(array &$record): ?array {
 
         if (!is_string($value)) {
             $hasErrors = true;
-            flash('fail', 'Некоректний формат поля.');
+            flash('fail', 'Некоректний формат поля.', $field);
             $data[$field] = '';
             continue;
         }
@@ -154,41 +157,41 @@ function valid(array &$record): ?array {
         mb_strlen($data['first_name'], 'UTF-8') > 20) {
 
         $hasErrors = true;
-        flash('fail', "Вкажіть ім'я (до 20 символів).");
+        flash('fail', "Вкажіть ім'я (до 20 символів).", 'first_name');
     }
 
     if (empty($data['last_name']) ||
         mb_strlen($data['last_name'], 'UTF-8') > 30) {
 
         $hasErrors = true;
-        flash('fail', 'Вкажіть прізвище (до 30 символів).');
+        flash('fail', 'Вкажіть прізвище (до 30 символів).', 'last_name');
     }
 
     if ($data['patronymic'] !== '' &&
         mb_strlen($data['patronymic'], 'UTF-8') > 30) {
 
         $hasErrors = true;
-        flash('fail', 'Вкажіть по батькові (до 30 символів).');
+        flash('fail', 'Вкажіть по батькові (до 30 символів).', 'patronymic');
     }
 
     if (empty($data['status']) ||
         mb_strlen($data['status'], 'UTF-8') > 20) {
 
         $hasErrors = true;
-        flash('fail', 'Вкажіть коректний статус студента.');
+        flash('fail', 'Вкажіть коректний статус студента.', 'status');
     }
 
     if (empty($data['group_name']) ||
         mb_strlen($data['group_name'], 'UTF-8') > 10) {
 
         $hasErrors = true;
-        flash('fail', 'Вкажіть коректну групу студента.');
+        flash('fail', 'Вкажіть коректну групу студента.', 'group_name');
     }
 
     $query = db()->prepare('SELECT 1 FROM `GROUP` WHERE group_name = ?');
     $query->execute([$data['group_name']]);
     if (!$query->fetchColumn()) {
-        flash('fail', 'Виберіть наявну групу.');
+        flash('fail', 'Виберіть наявну групу.', 'group_name');
         $hasErrors = true;
     }
 
@@ -197,7 +200,7 @@ function valid(array &$record): ?array {
                     $data['phone'])) {
 
         $hasErrors = true;
-        flash('fail', 'Вкажіть коректний номер студента.');
+        flash('fail', 'Вкажіть коректний номер студента.', 'phone');
     }
 
     if ($data['email'] !== '' &&
@@ -205,7 +208,7 @@ function valid(array &$record): ?array {
          mb_strlen($data['email'], 'UTF-8') > 50)) {
 
         $hasErrors = true;
-        flash('fail', 'Некоректна електронна адреса.');
+        flash('fail', 'Некоректна електронна адреса.', 'email');
     }
 
     if ($data['birth_date'] !== '') {
@@ -214,7 +217,7 @@ function valid(array &$record): ?array {
                         $data['birth_date'])) {
 
             $hasErrors = true;
-            flash('fail', 'Некоректний формат дати народження.');
+            flash('fail', 'Некоректний формат дати народження.', 'birth_date');
 
         } else {
 
@@ -227,7 +230,7 @@ function valid(array &$record): ?array {
                 $date > new DateTimeImmutable('today')) {
 
                 $hasErrors = true;
-                flash('fail', 'Некоректно вказана дата народження.');
+                flash('fail', 'Некоректно вказана дата народження.', 'birth_date');
             }
         }
     }

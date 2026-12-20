@@ -86,3 +86,14 @@ form > a { text-align: center; padding: 3px; }
 }
 .success { background: #41573e; color: #e8f9df; }
 .error { background: #593936; color: #ffdfd9; }
+
+main { width: min(100%, 760px); }
+form { grid-template-columns: minmax(0, 1fr); gap: 12px; }
+button[name="refresh"] {
+    justify-self: start;
+    background: #30392f;
+    color: #edf1e8;
+    border: 1px solid #778576;
+    padding: 7px 14px;
+}
+button[name="refresh"]:hover { background: #50604f; }

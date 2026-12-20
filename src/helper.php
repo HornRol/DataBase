@@ -7,8 +7,8 @@ function h(?string $variable): string {
     return htmlspecialchars((string)$variable, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
 }
 
-function flash(string $type, string $text) : void{
-    $_SESSION['flash'][] = ['type' => $type, 'text' => $text];
+function flash(string $type, string $text, ?string $field = null) : void{
+    $_SESSION['flash'][] = ['type' => $type, 'text' => $text, 'field' => $field];
 }
 
 function take_flash(): array

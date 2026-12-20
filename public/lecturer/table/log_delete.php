@@ -13,7 +13,7 @@ if ($method === 'GET' && $action === 'confirm_delete') {
         : null;
 
     if (!$ids) {
-        flash('fail', 'Виберіть хоча б одного викладача.');
+        flash('fail', 'Виберіть від 1 до 50 записів.');
         redirect('lecturer.php');
         exit;
     }
@@ -21,7 +21,12 @@ if ($method === 'GET' && $action === 'confirm_delete') {
     $ids = array_values(array_unique($ids));
     try {
         $marks = lecturer_marks($ids);
-        $query = db()->prepare("SELECT * FROM TEACHER WHERE ID_teacher IN ($marks) ORDER BY ID_teacher");
+        $query = db()->prepare(
+            "SELECT t.*, d.name AS department_name
+            FROM TEACHER t
+            LEFT JOIN DEPARTMENT d ON d.ID_department = t.ID_department
+            WHERE t.ID_teacher IN ($marks) ORDER BY t.ID_teacher"
+        );
         $query->execute($ids);
         $selected = $query->fetchAll(PDO::FETCH_ASSOC);
         if (count($selected) !== count($ids)) {
