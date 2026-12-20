@@ -26,7 +26,7 @@ require_once __DIR__ . '/log_schedule.php';
         <h2 id="confirm">Видалити вибрані записи (<?= count($selected) ?>)?</h2>
 
         <ul><?php foreach ($selected as $row): ?>
-            <li><?= h((string)$row['ID_schedule']) ?> · <?= h((string)$row['group_label']) ?> · <?= h((string)$row['subject_name']) ?> · <?= h((string)$row['teacher_name']) ?></li>
+            <li><?= h((string)$row['group_label']) ?> · <?= h((string)$row['subject_name']) ?> · <?= h((string)$row['teacher_name']) ?> · <?= h((string)$row['lesson_date']) ?> · <?= h((string)$row['lesson_time']) ?></li>
         <?php endforeach; ?></ul>
 
         <p>Цю дію неможливо скасувати. Також видаляються відвідування та оцінки цих занять.</p>

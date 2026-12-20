@@ -26,7 +26,7 @@ require_once __DIR__ . '/log_department.php';
         <h2 id="confirm">Видалити вибрані записи (<?= count($selected) ?>)?</h2>
 
         <ul><?php foreach ($selected as $row): ?>
-            <li><?= h((string)$row['ID_department']) ?> · <?= h((string)$row['name']) ?> · <?= h((string)$row['description']) ?></li>
+            <li><?= h((string)$row['name']) ?> · <?= h((string)$row['description']) ?></li>
         <?php endforeach; ?></ul>
 
         <p>Цю дію неможливо скасувати. Також видаляються зв’язки зі спеціальностями, викладачі, їхні заняття, відвідування та оцінки.</p>

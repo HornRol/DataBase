@@ -26,7 +26,7 @@ require_once __DIR__ . '/log_attendance.php';
         <h2 id="confirm">Видалити вибрані записи (<?= count($selected) ?>)?</h2>
 
         <ul><?php foreach ($selected as $row): ?>
-            <li><?= h((string)$row['ID_attendance']) ?> · <?= h((string)$row['student_name']) ?> · <?= h((string)$row['lesson_name']) ?> · <?= h((string)$row['presence_name']) ?></li>
+            <li><?= h((string)$row['student_name']) ?> · <?= h((string)$row['lesson_name']) ?> · <?= h((string)$row['presence_name']) ?></li>
         <?php endforeach; ?></ul>
 
         <p>Цю дію неможливо скасувати. За наявності оцінок видалення буде скасоване.</p>

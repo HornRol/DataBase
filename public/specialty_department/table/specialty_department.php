@@ -47,7 +47,6 @@ require_once __DIR__ . '/log_specialty_department.php';
     <table>
     <tr>
         <th>Вибір</th>
-        <th>№</th>
         <th>Спеціальність</th>
         <th>Департамент</th>
         <th>Опис</th>
@@ -56,7 +55,7 @@ require_once __DIR__ . '/log_specialty_department.php';
     <?php if (empty($specialty_departments)): ?>
 
         <tr>
-            <td colspan="5">Записів не знайдено</td>
+            <td colspan="4">Записів не знайдено</td>
         </tr>
 
     <?php else: ?>
@@ -66,7 +65,6 @@ require_once __DIR__ . '/log_specialty_department.php';
             <tr>
                 <td><input type="checkbox" id="row-<?= $i ?>" name="selected_id[]" value="<?= h((string)$specialty_department['ID_specialty_department']) ?>"></td>
 
-                <td><label for="row-<?= $i ?>" title="ID: <?= h((string)$specialty_department['ID_specialty_department']) ?>"><?= ($page - 1) * $specialty_department_list + $i + 1 ?></label></td>
                 <?php foreach (['specialty_name', 'department_name', 'description'] as $field): ?>
                     <td><label for="row-<?= $i ?>"><?= h((string)($specialty_department[$field] ?? '')) ?></label></td>
                 <?php endforeach; ?>
