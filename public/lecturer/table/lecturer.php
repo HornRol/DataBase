@@ -47,7 +47,7 @@ require_once __DIR__ . '/log_lecturer.php';
     <table>
     <tr>
         <th>Вибір</th>
-        <th>ID</th>
+        <th>№</th>
         <th>Прізвище</th>
         <th>Ім’я</th>
         <th>По батькові</th>
@@ -73,7 +73,8 @@ require_once __DIR__ . '/log_lecturer.php';
             <tr>
                 <td><input type="checkbox" id="row-<?= $i ?>" name="selected_id[]" value="<?= h((string)$lecturer['ID_teacher']) ?>"></td>
 
-                <?php foreach (['ID_teacher', 'last_name', 'first_name', 'patronymic', 'birth_date', 'phone', 'email', 'position', 'department_name', 'status', 'description'] as $field): ?>
+                <td><label for="row-<?= $i ?>" title="ID: <?= h((string)$lecturer['ID_teacher']) ?>"><?= ($page - 1) * $lecturer_list + $i + 1 ?></label></td>
+                <?php foreach (['last_name', 'first_name', 'patronymic', 'birth_date', 'phone', 'email', 'position', 'department_name', 'status', 'description'] as $field): ?>
                     <td><label for="row-<?= $i ?>"><?= h((string)($lecturer[$field] ?? '')) ?></label></td>
                 <?php endforeach; ?>
             </tr>

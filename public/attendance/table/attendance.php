@@ -47,7 +47,7 @@ require_once __DIR__ . '/log_attendance.php';
     <table>
     <tr>
         <th>Вибір</th>
-        <th>ID</th>
+        <th>№</th>
         <th>Студент</th>
         <th>Заняття</th>
         <th>Присутність</th>
@@ -67,7 +67,8 @@ require_once __DIR__ . '/log_attendance.php';
             <tr>
                 <td><input type="checkbox" id="row-<?= $i ?>" name="selected_id[]" value="<?= h((string)$row['ID_attendance']) ?>"></td>
 
-                <?php foreach (['ID_attendance', 'student_name', 'lesson_name', 'presence_name', 'description'] as $field): ?>
+                <td><label for="row-<?= $i ?>" title="ID: <?= h((string)$row['ID_attendance']) ?>"><?= ($page - 1) * $attendance_list + $i + 1 ?></label></td>
+                <?php foreach (['student_name', 'lesson_name', 'presence_name', 'description'] as $field): ?>
                     <td><label for="row-<?= $i ?>"><?= h((string)($row[$field] ?? '')) ?></label></td>
                 <?php endforeach; ?>
             </tr>

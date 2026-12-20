@@ -47,7 +47,7 @@ require_once __DIR__ . '/log_department.php';
     <table>
     <tr>
         <th>Вибір</th>
-        <th>ID</th>
+        <th>№</th>
         <th>Назва</th>
         <th>Опис</th>
     </tr>
@@ -65,7 +65,8 @@ require_once __DIR__ . '/log_department.php';
             <tr>
                 <td><input type="checkbox" id="row-<?= $i ?>" name="selected_id[]" value="<?= h((string)$department['ID_department']) ?>"></td>
 
-                <?php foreach (['ID_department', 'name', 'description'] as $field): ?>
+                <td><label for="row-<?= $i ?>" title="ID: <?= h((string)$department['ID_department']) ?>"><?= ($page - 1) * $department_list + $i + 1 ?></label></td>
+                <?php foreach (['name', 'description'] as $field): ?>
                     <td><label for="row-<?= $i ?>"><?= h((string)($department[$field] ?? '')) ?></label></td>
                 <?php endforeach; ?>
             </tr>

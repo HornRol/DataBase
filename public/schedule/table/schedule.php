@@ -47,7 +47,7 @@ require_once __DIR__ . '/log_schedule.php';
     <table>
     <tr>
         <th>Вибір</th>
-        <th>ID</th>
+        <th>№</th>
         <th>Група</th>
         <th>Предмет</th>
         <th>Викладач</th>
@@ -73,7 +73,8 @@ require_once __DIR__ . '/log_schedule.php';
             <tr>
                 <td><input type="checkbox" id="row-<?= $i ?>" name="selected_id[]" value="<?= h((string)$schedule['ID_schedule']) ?>"></td>
 
-                <?php foreach (['ID_schedule', 'group_label', 'subject_name', 'teacher_name', 'lesson_date', 'lesson_time', 'lesson_type', 'classroom', 'link', 'status', 'description'] as $field): ?>
+                <td><label for="row-<?= $i ?>" title="ID: <?= h((string)$schedule['ID_schedule']) ?>"><?= ($page - 1) * $schedule_list + $i + 1 ?></label></td>
+                <?php foreach (['group_label', 'subject_name', 'teacher_name', 'lesson_date', 'lesson_time', 'lesson_type', 'classroom', 'link', 'status', 'description'] as $field): ?>
                     <td><label for="row-<?= $i ?>"><?= h((string)($schedule[$field] ?? '')) ?></label></td>
                 <?php endforeach; ?>
             </tr>

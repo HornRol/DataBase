@@ -47,7 +47,7 @@ require_once __DIR__ . '/log_grades.php';
     <table>
     <tr>
         <th>Вибір</th>
-        <th>ID</th>
+        <th>№</th>
         <th>Студент</th>
         <th>Група</th>
         <th>Предмет</th>
@@ -75,7 +75,8 @@ require_once __DIR__ . '/log_grades.php';
             <tr>
                 <td><input type="checkbox" id="row-<?= $i ?>" name="selected_id[]" value="<?= h((string)$row['ID_grade']) ?>"></td>
 
-                <?php foreach (['ID_grade', 'student_name', 'group_name', 'subject_name', 'lesson_type', 'teacher_name', 'lesson_date', 'lesson_time', 'presence_name', 'score', 'grade_type', 'updated_at', 'description'] as $field): ?>
+                <td><label for="row-<?= $i ?>" title="ID: <?= h((string)$row['ID_grade']) ?>"><?= ($page - 1) * $grades_list + $i + 1 ?></label></td>
+                <?php foreach (['student_name', 'group_name', 'subject_name', 'lesson_type', 'teacher_name', 'lesson_date', 'lesson_time', 'presence_name', 'score', 'grade_type', 'updated_at', 'description'] as $field): ?>
                     <td><label for="row-<?= $i ?>"><?= h((string)($row[$field] ?? '')) ?></label></td>
                 <?php endforeach; ?>
             </tr>
